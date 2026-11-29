@@ -25,9 +25,7 @@ const ForgotPassword = () => {
 
   return (
     <>
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
+      <a href="#main-content" className="sr-only focus:not-sr-only">Skip to main content</a>
       <div className="auth-bg-layer">
         <div className="auth-bg-mesh"></div>
         <div className="auth-bg-noise"></div>
@@ -36,7 +34,7 @@ const ForgotPassword = () => {
         <main id="main-content" className="w-full">
           <div className="auth-card animate-slide-up">
             <div className="auth-header">
-              <h1 className="auth-title gradient-text">Forgot password?</h1>
+              <h1 className="auth-title">Forgot password?</h1>
               <p className="auth-subtitle">Enter your email and we'll send you a reset link</p>
             </div>
 
@@ -69,7 +67,7 @@ const ForgotPassword = () => {
                     id="email"
                     name="email"
                     autoComplete="email"
-                    className="glass-input"
+                    className="form-input"
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -80,7 +78,7 @@ const ForgotPassword = () => {
 
                 <button
                   type="submit"
-                  className="btn btn-glass btn-full btn-lg"
+                  className="btn btn-primary btn-full btn-lg"
                   disabled={loading}
                 >
                   {loading ? (
@@ -96,7 +94,7 @@ const ForgotPassword = () => {
 
               <div className="auth-footer">
                 <p>
-                  <Link to="/login" className="font-medium">Back to sign in</Link>
+                  <Link to="/login" className="link link-secondary">Back to sign in</Link>
                 </p>
               </div>
             </div>

@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 /* ============================================================
-   LANDING PAGE — Technical Precision Design System
-   MERN Authentication System
-   Persuade Mode: DESIGN_VARIANCE 8, MOTION_INTENSITY 7, VISUAL_DENSITY 4
+   LANDING PAGE — Stripped of all styling
    ============================================================ */
 
 // --- 3D Particle Background (CSS 3D transforms, no external deps) ---
@@ -107,10 +105,10 @@ function FloatingOrb({ index, delay = 0 }: { index: number; delay?: number }) {
 
   const sizes = ["420px", "320px", "280px", "220px"];
   const colors = [
-    "rgba(37, 99, 235, 0.35)",   // Electric Blue
-    "rgba(139, 92, 246, 0.3)",   // Violet accent
-    "rgba(20, 184, 166, 0.25)",  // Teal accent
-    "rgba(236, 72, 153, 0.2)",   // Rose accent
+    "rgba(37, 99, 235, 0.35)",
+    "rgba(139, 92, 246, 0.3)",
+    "rgba(20, 184, 166, 0.25)",
+    "rgba(236, 72, 153, 0.2)",
   ];
   const positions = [
     { top: "-8%", right: "-8%" },
