@@ -74,7 +74,7 @@ const ResetPassword = () => {
 
       <div className="auth-layout">
         <main id="main-content" className="w-full">
-          <div className="auth-card card animate-scale-in" style={{ animationDelay: "0ms" }}>
+          <div className="auth-card animate-scale-in" style={{ animationDelay: "0ms" }}>
             <div className="auth-header">
               <h1 className="auth-title">Set new password</h1>
               <p className="auth-subtitle">Enter your new password below. It must be at least 8 characters.</p>

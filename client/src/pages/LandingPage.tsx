@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 /* ============================================================
-   LANDING PAGE — Stripped of all styling and SVG
+   LANDING PAGE — Dark Mint "Spotlight" Aesthetic
+   Persuade Mode: DESIGN_VARIANCE 8, MOTION_INTENSITY 7, VISUAL_DENSITY 4
    ============================================================ */
 
 // --- 3D Particle Background (CSS 3D transforms, no external deps) ---
@@ -25,12 +26,12 @@ function Background3D() {
 
     const container = containerRef.current;
     const particles: HTMLElement[] = [];
-    const particleCount = 50;
+    const particleCount = 40;
 
     for (let i = 0; i < particleCount; i++) {
       const el = document.createElement("div");
       el.className = "particle";
-      const size = Math.random() * 3 + 1.5;
+      const size = Math.random() * 2.5 + 1;
       const isSquare = Math.random() > 0.5;
 
       Object.assign(el.style, {
@@ -38,12 +39,12 @@ function Background3D() {
         width: `${size}px`,
         height: `${size}px`,
         borderRadius: isSquare ? "1px" : "50%",
-        background: `linear-gradient(135deg, rgba(37,99,235,${0.2 + Math.random() * 0.15}), rgba(139,92,246,${0.15 + Math.random() * 0.1}))`,
+        background: `radial-gradient(circle at 30% 30%, rgba(31, 209, 165, ${0.3 + Math.random() * 0.2}), rgba(31, 209, 165, ${0.05 + Math.random() * 0.1}))`,
         opacity: "0",
         transformStyle: "preserve-3d",
         willChange: "transform, opacity",
         pointerEvents: "none",
-        boxShadow: `0 0 ${size * 1.5}px rgba(37,99,235,0.25)`,
+        boxShadow: `0 0 ${size * 2}px rgba(31, 209, 165, 0.3)`,
       });
 
       container.appendChild(el);
@@ -68,7 +69,7 @@ function Background3D() {
         const x = centerX + radius * Math.cos(angle);
         const y = centerY + radius * Math.sin(angle);
         const scale = 0.6 + 0.4 * (1 + Math.sin(phase * 0.6 + i)) / 2;
-        const opacity = 0.25 + 0.45 * (1 + Math.sin(phase * 0.45 + i)) / 2;
+        const opacity = 0.15 + 0.35 * (1 + Math.sin(phase * 0.45 + i)) / 2;
 
         el.style.transform = `translate3d(${x}px, ${y}px, ${z}px) scale(${scale}) rotateZ(${phase * 15 + i * 25}deg)`;
         el.style.opacity = String(opacity);
@@ -95,20 +96,20 @@ function FloatingOrb({ index, delay = 0 }: { index: number; delay?: number }) {
     position: "absolute",
     borderRadius: "50%",
     filter: "blur(80px)",
-    opacity: 0.12,
+    opacity: 0.08,
     animation: reducedMotion
       ? "none"
-      : `orb-float-${index} 24s ease-in-out infinite`,
+      : `orb-float-${index} 28s ease-in-out infinite`,
     animationDelay: `${delay}s`,
     pointerEvents: "none",
   };
 
   const sizes = ["420px", "320px", "280px", "220px"];
   const colors = [
-    "rgba(37, 99, 235, 0.35)",
-    "rgba(139, 92, 246, 0.3)",
-    "rgba(20, 184, 166, 0.25)",
-    "rgba(236, 72, 153, 0.2)",
+    "rgba(31, 209, 165, 0.25)",
+    "rgba(31, 209, 165, 0.18)",
+    "rgba(31, 209, 165, 0.15)",
+    "rgba(31, 209, 165, 0.12)",
   ];
   const positions = [
     { top: "-8%", right: "-8%" },
@@ -164,11 +165,11 @@ function FeatureCard({ title, description, icon, delay, variant = "default" }: F
   const variantStyles: Record<string, React.CSSProperties> = {
     default: {},
     accent: {
-      borderColor: "var(--color-accent-500)",
-      boxShadow: "var(--shadow-lg), 0 0 0 1px var(--color-accent-500)",
+      borderColor: "var(--accent)",
+      boxShadow: "var(--shadow-lg), 0 0 0 1px var(--accent)",
     },
     muted: {
-      background: "var(--color-surface-100)",
+      background: "var(--bg-hover)",
     },
   };
 
@@ -275,35 +276,35 @@ function HeroVisual({ reducedMotion }: { reducedMotion: boolean }) {
 
     const typeStyles: Record<string, React.CSSProperties> = {
       primary: {
-        background: "var(--color-accent-600)",
-        color: "white",
-        boxShadow: "var(--shadow-md), 0 0 20px rgba(37,99,235,0.3)",
+        background: "var(--accent)",
+        color: "var(--text-inverse)",
+        boxShadow: "var(--shadow-md), 0 0 20px rgba(31, 209, 165, 0.3)",
       },
       secondary: {
-        background: "var(--color-surface-100)",
-        color: "var(--color-text-primary)",
-        border: "1px solid var(--color-border)",
+        background: "var(--bg-elevated)",
+        color: "var(--text-primary)",
+        border: "1px solid var(--border)",
         boxShadow: "var(--shadow-sm)",
       },
       accent: {
-        background: "var(--color-accent-100)",
-        color: "var(--color-accent-700)",
-        border: "1px solid var(--color-accent-300)",
+        background: "rgba(31, 209, 165, 0.15)",
+        color: "var(--accent)",
+        border: "1px solid rgba(31, 209, 165, 0.3)",
       },
       muted: {
-        background: "var(--color-surface-100)",
-        color: "var(--color-text-muted)",
-        border: "1px solid var(--color-border)",
+        background: "var(--bg-elevated)",
+        color: "var(--text-muted)",
+        border: "1px solid var(--border)",
       },
       success: {
-        background: "var(--color-success-100)",
-        color: "var(--color-success-700)",
-        border: "1px solid var(--color-success-300)",
+        background: "rgba(31, 209, 165, 0.15)",
+        color: "var(--accent)",
+        border: "1px solid rgba(31, 209, 165, 0.3)",
       },
       warning: {
-        background: "var(--color-warning-100)",
-        color: "var(--color-warning-700)",
-        border: "1px solid var(--color-warning-300)",
+        background: "rgba(245, 158, 11, 0.15)",
+        color: "var(--warning)",
+        border: "1px solid rgba(245, 158, 11, 0.3)",
       },
     };
 
@@ -328,7 +329,7 @@ function HeroVisual({ reducedMotion }: { reducedMotion: boolean }) {
       height: "2px",
       transform: `translate(-50%, -50%) rotate(${angle}deg)`,
       transformOrigin: "center center",
-      background: "linear-gradient(90deg, var(--color-accent-400), var(--color-accent-600))",
+      background: "linear-gradient(90deg, var(--accent), var(--accent-deep))",
       opacity: 0,
       animation: reducedMotion
         ? "none"
@@ -373,25 +374,104 @@ function TrustIndicators() {
   );
 }
 
-// --- Icon placeholders (no SVG) ---
+// --- Icon components (inline SVG, no external deps) ---
 const Icons = {
-  Shield: <span className="icon-placeholder">Shield</span>,
-  Lock: <span className="icon-placeholder">Lock</span>,
-  Google: <span className="icon-placeholder">G</span>,
-  Users: <span className="icon-placeholder">Users</span>,
-  Code: <span className="icon-placeholder">Code</span>,
-  Check: <span className="icon-placeholder">✓</span>,
-  Arrow: <span className="icon-placeholder">→</span>,
-  Menu: <span className="icon-placeholder">☰</span>,
-  Home: <span className="icon-placeholder">Home</span>,
-  Admin: <span className="icon-placeholder">Admin</span>,
-  Mod: <span className="icon-placeholder">Mod</span>,
-  Settings: <span className="icon-placeholder">Settings</span>,
-  Logout: <span className="icon-placeholder">Logout</span>,
-  Mail: <span className="icon-placeholder">Mail</span>,
-  Verified: <span className="icon-placeholder">Verified</span>,
-  Warning: <span className="icon-placeholder">⚠</span>,
-  Brand: <span className="icon-placeholder">MERN</span>,
+  Shield: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="M9 12l2 2 4-4" />
+    </svg>
+  ),
+  Lock: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <path d="M6 10h12M6 14h8" />
+    </svg>
+  ),
+  Google: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+    </svg>
+  ),
+  Users: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+  Mail: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+      <polyline points="22,6 12,13 2,6" />
+    </svg>
+  ),
+  Code: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="4,7 4,4 20,4 20,7" />
+      <line x1="9" y1="20" x2="15" y2="20" />
+      <line x1="12" y1="4" x2="12" y2="20" />
+    </svg>
+  ),
+  Check: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  ),
+  Arrow: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M12 5l7 7-7 7" />
+    </svg>
+  ),
+  Menu: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="6" x2="20" y2="6" />
+      <line x1="4" y1="18" x2="20" y2="18" />
+    </svg>
+  ),
+  Home: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <polyline points="9 22 9 12 15 12 15 22" />
+    </svg>
+  ),
+  Admin: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="6" x2="12" y2="18" />
+      <line x1="6" y1="12" x2="18" y2="12" />
+    </svg>
+  ),
+  Mod: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    </svg>
+  ),
+  Settings: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  ),
+  Logout: (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  ),
+  Brand: () => (
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="M9 12l2 2 4-4" />
+    </svg>
+  ),
+  G: <span className="icon-google">G</span>,
 };
 
 // --- Main Landing Page ---
@@ -466,9 +546,9 @@ export default function LandingPage() {
       {/* Floating gradient orbs */}
       <div className="floating-orbs" aria-hidden="true">
         <FloatingOrb index={0} delay={0} />
-        <FloatingOrb index={1} delay={6} />
-        <FloatingOrb index={2} delay={12} />
-        <FloatingOrb index={3} delay={18} />
+        <FloatingOrb index={1} delay={7} />
+        <FloatingOrb index={2} delay={14} />
+        <FloatingOrb index={3} delay={21} />
       </div>
 
       {/* 3D Particle Background */}
@@ -477,7 +557,10 @@ export default function LandingPage() {
       {/* Navigation */}
       <nav className={`nav ${scrolled ? "scrolled" : ""}`} role="navigation" aria-label="Main navigation">
         <Link to="/" className="nav-brand" aria-label="MERN Auth Home">
-          <Icons.Brand />
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--accent)" }}>
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
           <span>MERN Auth</span>
         </Link>
         <div className="nav-links">
@@ -496,7 +579,7 @@ export default function LandingPage() {
         <div className="hero-content">
           <div className="hero-badge">Production Ready · TypeScript · Security First</div>
           <h1 className="hero-title">
-            Authentication that <span className="text-accent">just works</span>
+            Authentication that <span className="gradient">just works</span>
           </h1>
           <p className="hero-description">
             JWT access tokens (15 min), refresh tokens (7 days, httpOnly cookie),
@@ -504,10 +587,10 @@ export default function LandingPage() {
             TypeScript strict mode and security-first defaults.
           </p>
           <div className="hero-actions">
-            <Link to="/register" className="btn btn-primary btn-lg">
+            <Link to="/register" className="btn-primary-3d btn-lg">
               Create Free Account
             </Link>
-            <Link to="/login" className="btn btn-secondary btn-lg">
+            <Link to="/login" className="btn-secondary-3d btn-lg">
               Sign In to Dashboard
             </Link>
           </div>
@@ -519,14 +602,11 @@ export default function LandingPage() {
       </header>
 
       {/* Stats Bar */}
-      <section className="stats-section" id="stats" aria-labelledby="stats-title">
-        <div className="container">
-          <h2 id="stats-title" className="sr-only">Token Specifications</h2>
-          <div className="stats-grid">
-            {stats.map((stat, _i) => (
-              <StatCounter key={stat.label} {...stat} />
-            ))}
-          </div>
+      <section className="stats-bar" id="stats" aria-labelledby="stats-title">
+        <div className="stats-grid">
+          {stats.map((stat, _i) => (
+            <StatCounter key={stat.label} {...stat} />
+          ))}
         </div>
       </section>
 
@@ -556,7 +636,7 @@ export default function LandingPage() {
                   <FeatureCard {...feature} />
                 </div>
                 <div className="feature-visual" aria-hidden="true">
-                  <div className="visual-accent" style={{ "--accent-hue": i === 0 ? "221" : i === 1 ? "262" : "174" } as React.CSSProperties} />
+                  <div className="visual-accent" style={{ "--accent-hue": i === 0 ? "163" : i === 1 ? "163" : "163" } as React.CSSProperties} />
                 </div>
               </div>
             ))}
@@ -574,10 +654,10 @@ export default function LandingPage() {
               JWT access tokens (15 min), refresh tokens (7 days), Google OAuth, role-based access.
             </p>
             <div className="hero-actions">
-              <Link to="/register" className="btn btn-primary btn-lg">
+              <Link to="/register" className="btn-primary-3d btn-lg">
                 Get Started Free
               </Link>
-              <Link to="/login" className="btn btn-secondary btn-lg">
+              <Link to="/login" className="btn-secondary-3d btn-lg">
                 Sign In
               </Link>
             </div>
@@ -589,7 +669,10 @@ export default function LandingPage() {
       <footer className="footer" role="contentinfo">
         <div className="container footer-content">
           <div className="footer-brand">
-            <Icons.Brand />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--accent)" }}>
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
             <span>MERN Auth</span>
           </div>
           <nav className="footer-links" aria-label="Footer navigation">
