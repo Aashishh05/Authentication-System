@@ -26,3 +26,9 @@ export const resetPasswordRequest = (token: string, password: string) =>
 
 export const changePasswordRequest = (currentPassword: string, newPassword: string) =>
   api.post<{ message: string }>("/auth/change-password", { currentPassword, newPassword }).then((r) => r.data);
+
+export const loginWithGoogle = (code: string) =>
+  api.post<AuthResponse>("/auth/google", { code }).then((r) => r.data);
+
+export const resendVerificationRequest = () =>
+  api.post<{ message: string }>("/auth/resend-verification").then((r) => r.data);
