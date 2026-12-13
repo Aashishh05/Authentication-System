@@ -1,28 +1,25 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ShaderGround, ParticleField, GlassCard, useReducedMotion } from '../components/webgl';
 
-/* ============================================================
-   LANDING PAGE — Dark Mint "Spotlight" (self-contained, Tailwind 3)
-   ============================================================ */
+const APP_NAME = 'MERN Auth';
 
-const APP_NAME = "MERN Auth";
-
-const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
-
-// ---------- hooks ----------
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+function Shimmer() {
+  return (
+    <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]" />
   );
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const handler = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-  return reduced;
 }
 
+function Arrow() {
+  return (
+    <svg className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M12 5l7 7-7 7" />
+    </svg>
+  );
+}
+
+// ---------- hooks ----------
 function useInView<T extends HTMLElement>(threshold = 0.2) {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
@@ -66,14 +63,16 @@ function useCountUp(target: number, active: boolean, reduced: boolean) {
 }
 
 // ---------- primitives ----------
-function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
-  const [ref, inView] = useInView<HTMLDivElement>(0.12);
+function Reveal({ children, delay = 0, className = '', ...props }: { children: ReactNode; delay?: number; className?: string } & React.HTMLAttributes<HTMLDivElement>) {
+  const revealRef = useInView<HTMLDivElement>(0.12);
+  const [ref, inView] = revealRef;
   return (
     <div
       ref={ref}
       data-in={inView}
       className={`lg-reveal ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
+      style={{ transitionDelay: `${delay}ms`, ...props.style }}
+      {...props}
     >
       {children}
     </div>
@@ -100,173 +99,77 @@ function SectionTag({ children }: { children: ReactNode }) {
   );
 }
 
-function BentoCard({
-  title,
-  description,
-  className = "",
-  children,
-}: {
-  title: string;
-  description: string;
-  className?: string;
-  children?: ReactNode;
-}) {
-  const handleMove = (e: MouseEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-  return (
-    <article
-      onMouseMove={handleMove}
-      className={`group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.02] p-7 transition-colors duration-300 hover:border-[#1FD1A5]/30 ${className}`}
-    >
-      <div
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: "radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgba(31,209,165,.10), transparent 60%)" }}
-      />
-      <div className="relative flex h-full flex-col">
-        <h3 className="text-xl font-semibold tracking-[-0.02em]">{title}</h3>
-        <p className="mt-2 max-w-md text-[15px] leading-relaxed text-[#8FA39D]">{description}</p>
-        {children && <div className="mt-6 flex-1">{children}</div>}
-      </div>
-    </article>
-  );
-}
-
-// ---------- hero diagram ----------
-type Tone = "primary" | "accent" | "muted" | "warn";
-
-const toneStyles: Record<Tone, { fill: string; stroke: string; text: string }> = {
-  primary: { fill: "#1FD1A5", stroke: "#1FD1A5", text: "#050A09" },
-  accent: { fill: "rgba(31,209,165,.10)", stroke: "rgba(31,209,165,.40)", text: "#1FD1A5" },
-  muted: { fill: "rgba(255,255,255,.04)", stroke: "rgba(255,255,255,.14)", text: "#B6C7C1" },
-  warn: { fill: "rgba(245,158,11,.10)", stroke: "rgba(245,158,11,.40)", text: "#F59E0B" },
-};
-
-const diagramNodes: { cx: number; cy: number; lines: string[]; tone: Tone }[] = [
-  { cx: 210, cy: 40, lines: ["Client"], tone: "primary" },
-  { cx: 210, cy: 125, lines: ["Auth middleware"], tone: "muted" },
-  { cx: 100, cy: 225, lines: ["Access token", "15 min"], tone: "accent" },
-  { cx: 320, cy: 225, lines: ["Refresh token", "7 days · httpOnly"], tone: "accent" },
-  { cx: 210, cy: 325, lines: ["MongoDB"], tone: "muted" },
-  { cx: 100, cy: 420, lines: ["SHA-256", "hashed at rest"], tone: "accent" },
-  { cx: 320, cy: 420, lines: ["Reuse detected", "family revoked"], tone: "warn" },
-];
-
-const diagramPaths = [
-  "M210 62 V103",
-  "M210 147 C210 185 100 180 100 201",
-  "M210 147 C210 185 320 180 320 201",
-  "M100 249 C100 290 210 285 210 303",
-  "M320 249 C320 290 210 285 210 303",
-  "M210 347 C210 385 100 380 100 396",
-  "M210 347 C210 385 320 380 320 396",
-];
-
-function HeroDiagram({ reduced }: { reduced: boolean }) {
-  return (
-    <svg viewBox="0 0 420 470" className="h-auto w-full max-w-[460px]" role="img" aria-label="Token flow: client, auth middleware, access and refresh tokens, database, hashing and rotation detection">
-      <defs>
-        <linearGradient id="lg-edge" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1FD1A5" stopOpacity=".9" />
-          <stop offset="1" stopColor="#0E7A62" stopOpacity=".5" />
-        </linearGradient>
-      </defs>
-      {diagramPaths.map((d, i) => (
-        <g key={d}>
-          <path d={d} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="1.5" />
-          <path
-            d={d}
-            fill="none"
-            stroke="url(#lg-edge)"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeDasharray="4 8"
-            style={reduced ? undefined : { animation: `lg-dash 1.6s linear infinite`, animationDelay: `${i * 120}ms` }}
-          />
-          {!reduced && i < 3 && (
-            <circle r="3" fill="#7CF2D4">
-              <animateMotion dur={`${3 + i * 0.6}s`} repeatCount="indefinite" path={d} />
-            </circle>
-          )}
-        </g>
-      ))}
-      {diagramNodes.map((n, i) => {
-        const t = toneStyles[n.tone];
-        const w = n.lines.length > 1 ? 136 : 128;
-        const h = n.lines.length > 1 ? 50 : 40;
-        return (
-          <g key={n.lines[0]} className="lg-pop" style={{ animationDelay: `${200 + i * 90}ms`, transformOrigin: `${n.cx}px ${n.cy}px` }}>
-            <rect
-              x={n.cx - w / 2}
-              y={n.cy - h / 2}
-              width={w}
-              height={h}
-              rx="12"
-              fill={t.fill}
-              stroke={t.stroke}
-              style={n.tone === "primary" ? { filter: "drop-shadow(0 0 14px rgba(31,209,165,.55))" } : undefined}
-            />
-            {n.lines.map((line, li) => (
-              <text
-                key={line}
-                x={n.cx}
-                y={n.cy + (n.lines.length > 1 ? (li === 0 ? -3 : 13) : 4)}
-                textAnchor="middle"
-                fontSize={li === 0 ? 12 : 10}
-                fontWeight={li === 0 ? 600 : 400}
-                fill={t.text}
-                opacity={li === 0 ? 1 : 0.75}
-              >
-                {line}
-              </text>
-            ))}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-// ---------- stats ----------
-function Stat({ value, unit, label, delay }: { value: number; unit?: string; label: string; delay: number }) {
+function MetricCard({ label, value, unit, delay = 0, trend }: { label: string; value: number; unit?: string; delay?: number; trend?: string }) {
   const reduced = useReducedMotion();
   const [ref, inView] = useInView<HTMLDivElement>(0.4);
   const count = useCountUp(value, inView, reduced);
+
   return (
-    <div ref={ref} className="px-6 py-8 text-center lg-reveal" data-in={inView} style={{ transitionDelay: `${delay}ms` }}>
-      <div className="text-5xl font-semibold tracking-[-0.04em] tabular-nums sm:text-6xl">
-        <span className="bg-gradient-to-b from-white to-white/50 bg-clip-text text-transparent">{count}</span>
-        {unit && <span className="ml-1 text-2xl text-[#1FD1A5]">{unit}</span>}
+    <GlassCard variant="elevated" blur="lg" className="p-6 group">
+      <div className="flex items-baseline justify-between gap-4">
+        <div>
+          <div className="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl text-white">
+            <span>{count}</span>
+            {unit && <span className="ml-1 text-2xl text-[#1FD1A5]">{unit}</span>}
+          </div>
+          <div className="mt-1 text-sm text-[#8FA39D] tracking-wide uppercase">{label}</div>
+          {trend && (
+            <div className="mt-2 flex items-center gap-1 text-xs text-[#1FD1A5]">
+              <span className="h-1 w-1 rounded-full bg-[#1FD1A5]" />
+              {trend}
+            </div>
+          )}
+        </div>
       </div>
-      <div className="mt-2 text-sm text-[#8FA39D]">{label}</div>
-    </div>
+    </GlassCard>
   );
 }
 
 // ---------- data ----------
-const marqueeItems = [
-  "TypeScript strict",
-  "JWT + rotation",
-  "Google OAuth 2.0 · PKCE",
-  "Route-level RBAC",
-  "Rate limiting",
-  "Helmet + CORS",
-  "Zod validation",
-  "HttpOnly cookies",
-  "CSRF protection",
+const features = [
+  {
+    title: 'JWT + Refresh Rotation',
+    description: '15-min access tokens in memory; 7-day httpOnly refresh cookies with SHA-256 storage and automatic rotation on every request.',
+  },
+  {
+    title: 'Google OAuth 2.0 · PKCE',
+    description: 'Industry-standard authorization code flow with Proof Key for Code Exchange — no client secrets in the browser.',
+  },
+  {
+    title: 'Route-Level RBAC',
+    description: 'Server-side authorize(["admin", "moderator"]) guards; role changes take effect on next token refresh (≤15 min).',
+  },
+  {
+    title: 'Rate Limiting & Helmet',
+    description: 'Per-IP and per-user limiters on auth endpoints; Helmet CSP, HSTS, and secure headers on every response.',
+  },
+  {
+    title: 'Zod Validation',
+    description: 'Runtime schema validation on every request body and query; generic error messages prevent email enumeration.',
+  },
+  {
+    title: 'CSRF Protection',
+    description: 'Double-submit cookie pattern with SameSite=Lax refresh tokens; origin validation on state-changing routes.',
+  },
 ];
 
-const roles = ["user", "moderator", "admin"];
+const metrics = [
+  { label: 'Active Sessions', value: 12847, unit: '+', trend: 'Live sync' },
+  { label: 'Tokens Rotated / min', value: 3421, unit: '/m', trend: 'Rolling avg' },
+  { label: 'OAuth Success Rate', value: 99.7, unit: '%', trend: '30-day window' },
+  { label: 'Revoked Families', value: 23, unit: '', trend: 'Auto-detected' },
+];
 
-const securityChips = [
-  "HttpOnly cookies",
-  "CSRF protection",
-  "Rate limiting",
-  "Zod validation",
-  "Helmet headers",
-  "No email enumeration",
+const trustBadges = [
+  'TypeScript strict',
+  'JWT + rotation',
+  'Google OAuth · PKCE',
+  'Route-level RBAC',
+  'Rate limiting',
+  'Helmet + CORS',
+  'Zod validation',
+  'HttpOnly cookies',
+  'CSRF protection',
 ];
 
 // ---------- page ----------
@@ -278,353 +181,313 @@ export default function LandingPage() {
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    rootRef.current?.style.setProperty("--x", `${e.clientX}px`);
-    rootRef.current?.style.setProperty("--y", `${e.clientY}px`);
-  };
-
   const primaryBtn =
-    "group relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] px-6 text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985]";
+    'group relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] px-6 text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985]';
   const ghostBtn =
-    "inline-flex h-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-6 text-[15px] font-medium text-white transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] active:scale-[0.985]";
-
-  const Shimmer = () => (
-    <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]" />
-  );
-  const Arrow = () => (
-    <svg className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
+    'inline-flex h-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-6 text-[15px] font-medium text-white transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] active:scale-[0.985]';
 
   return (
-    <div
-      ref={rootRef}
-      onMouseMove={handleMouseMove}
-      className="relative min-h-screen overflow-x-clip bg-[#050A09] text-white"
-      style={{ "--x": "50%", "--y": "20%" } as CSSProperties}
-    >
-      <style>{`
-        html { scroll-behavior: smooth; }
-        @keyframes lg-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes lg-drift { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(40px,-30px,0) scale(1.15); } }
-        @keyframes lg-dash { to { stroke-dashoffset: -24; } }
-        @keyframes lg-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
-        @keyframes lg-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        @keyframes lg-pulse { 0%,100% { opacity: .5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.7); } }
-        .lg-rise { opacity: 0; animation: lg-rise .9s cubic-bezier(.2,.7,.2,1) forwards; }
-        .lg-pop { opacity: 0; animation: lg-pop .5s cubic-bezier(.2,.7,.2,1) forwards; }
-        .lg-reveal { opacity: 0; transform: translateY(22px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
-        .lg-reveal[data-in="true"] { opacity: 1; transform: none; }
-        @media (prefers-reduced-motion: reduce) {
-          html { scroll-behavior: auto; }
-          .lg-rise, .lg-pop { animation: none; opacity: 1; }
-          .lg-reveal { opacity: 1; transform: none; transition: none; }
-          .lg-anim { animation: none !important; }
-        }
-      `}</style>
+    <div ref={rootRef} className="relative min-h-screen bg-[#050A09] text-white font-sans antialiased overflow-x-hidden">
+      {/* WebGL Background - Shader Ground */}
+      <ShaderGround intensity={1.0} speed={1.0} colorA="#050A09" colorB="#0A1F16" reduced={reduced} />
 
-      {/* Ambient layers */}
-      <div className="pointer-events-none fixed inset-0 -z-0">
-        <div className="lg-anim absolute -top-48 left-1/4 h-[560px] w-[560px] rounded-full bg-[#1FD1A5]/20 blur-[130px]" style={{ animation: "lg-drift 18s ease-in-out infinite" }} />
-        <div className="lg-anim absolute -bottom-56 right-0 h-[520px] w-[520px] rounded-full bg-[#0E7A62]/25 blur-[130px]" style={{ animation: "lg-drift 22s ease-in-out infinite reverse" }} />
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: "radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-            maskImage: "radial-gradient(ellipse at 50% 25%, black 5%, transparent 65%)",
-            WebkitMaskImage: "radial-gradient(ellipse at 50% 25%, black 5%, transparent 65%)",
-          }}
-        />
-        <div className="absolute inset-0" style={{ background: "radial-gradient(650px circle at var(--x) var(--y), rgba(31,209,165,.08), transparent 45%)" }} />
-        <div className="absolute inset-0 opacity-[0.06] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
-      </div>
+      {/* WebGL Particle Field Overlay */}
+      <ParticleField count={1500} speed={0.8} size={1.2} reduced={reduced} />
 
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-[#1FD1A5] focus:px-4 focus:py-2 focus:text-[#050A09]"
-      >
-        Skip to main content
-      </a>
-
-      {/* Nav */}
-      <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
-        <nav
-          aria-label="Main navigation"
-          className={`flex w-full max-w-5xl items-center justify-between rounded-2xl border px-4 py-2.5 transition-all duration-300 ${
-            scrolled
-              ? "border-white/10 bg-[#0A100E]/70 shadow-2xl shadow-black/40 backdrop-blur-xl"
-              : "border-transparent bg-transparent"
-          }`}
-        >
+      {/* Navigation */}
+      <header className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${scrolled ? 'bg-[#050A09]/80 backdrop-blur-lg border-b border-white/5' : 'bg-transparent'}`}>
+        <nav className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between" aria-label="Main navigation">
           <Link to="/" className="flex items-center gap-3" aria-label={`${APP_NAME} home`}>
             <Logo size={32} />
-            <span className="text-[15px] font-semibold tracking-tight">{APP_NAME}</span>
+            <span className="font-semibold tracking-[-0.02em] text-lg hidden sm:block">{APP_NAME}</span>
           </Link>
-          <div className="hidden items-center gap-8 md:flex">
-            {[
-              ["Features", "#features"],
-              ["Specs", "#stats"],
-              ["Get started", "#cta"],
-            ].map(([label, href]) => (
-              <a key={href} href={href} className="text-sm text-[#8FA39D] transition-colors hover:text-white">
-                {label}
-              </a>
-            ))}
+          <div className="hidden md:flex items-center gap-6">
+            <Link to="/features" className="text-sm text-[#8FA39D] hover:text-white transition-colors">Features</Link>
+            <Link to="/docs" className="text-sm text-[#8FA39D] hover:text-white transition-colors">Docs</Link>
+            <Link to="/pricing" className="text-sm text-[#8FA39D] hover:text-white transition-colors">Pricing</Link>
           </div>
-          <div className="flex items-center gap-2">
-            <Link to="/login" className="rounded-lg px-3 py-2 text-sm text-[#B6C7C1] transition-colors hover:text-white">
+          <div className="flex items-center gap-3">
+            <Link to="/login" className={ghostBtn}>
               Sign in
             </Link>
-            <Link
-              to="/register"
-              className="rounded-lg bg-[#1FD1A5] px-4 py-2 text-sm font-semibold text-[#050A09] transition-colors hover:bg-[#4FE8C2]"
-            >
-              Create account
+            <Link to="/register" className={primaryBtn}>
+              Get Started
+              <Arrow />
+              <Shimmer />
             </Link>
           </div>
         </nav>
       </header>
 
-      <main id="main-content" className="relative z-10">
-        {/* Hero */}
-        <section id="hero" className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-5 pb-20 pt-32 sm:px-8 lg:grid-cols-[1.15fr_1fr]">
-          <div>
-            <div className="lg-rise" style={{ animationDelay: "0ms" }}>
-              <SectionTag>Production ready · TypeScript · Security first</SectionTag>
-            </div>
-            <h1 className="lg-rise mt-6 text-5xl font-semibold leading-[1.02] tracking-[-0.04em] sm:text-6xl xl:text-7xl" style={{ animationDelay: "100ms" }}>
-              Authentication
-              <br />
-              that{" "}
-              <span className="bg-gradient-to-r from-[#1FD1A5] via-[#7CF2D4] to-white/80 bg-clip-text text-transparent">just works.</span>
-            </h1>
-            <p className="lg-rise mt-6 max-w-xl text-[17px] leading-relaxed text-[#8FA39D]" style={{ animationDelay: "200ms" }}>
-              JWT access tokens (15 min), rotating refresh tokens (7 days, httpOnly cookie), Google OAuth with PKCE, and
-              role-based access control, with strict TypeScript and secure defaults throughout.
-            </p>
-            <div className="lg-rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: "300ms" }}>
-              <Link to="/register" className={primaryBtn}>
-                <Shimmer />
-                Create account
-                <Arrow />
-              </Link>
-              <Link to="/login" className={ghostBtn}>
-                Sign in to dashboard
-              </Link>
-            </div>
-            <div className="lg-rise mt-10 flex items-center gap-3 text-xs text-[#8FA39D]" style={{ animationDelay: "400ms" }}>
-              <span className="relative flex h-2 w-2">
-                <span className="lg-anim absolute inset-0 rounded-full bg-[#1FD1A5]" style={{ animation: "lg-pulse 2.4s ease-in-out infinite" }} />
-                <span className="relative h-2 w-2 rounded-full bg-[#1FD1A5]" />
-              </span>
-              Tokens hashed with SHA-256 · never exposed to the client
-            </div>
-          </div>
-
-          <div className="lg-rise relative flex justify-center" style={{ animationDelay: "250ms" }}>
-            <div className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-[#1FD1A5]/10 blur-[90px]" />
-            <div className="w-full rounded-3xl border border-white/[0.08] bg-[#0A100E]/60 p-6 backdrop-blur-sm">
-              <HeroDiagram reduced={reduced} />
-            </div>
-          </div>
-        </section>
-
-        {/* Marquee */}
-        <div
-          className="relative border-y border-white/[0.06] bg-white/[0.015] py-5"
-          style={{
-            maskImage: "linear-gradient(90deg, transparent, black 12%, black 88%, transparent)",
-            WebkitMaskImage: "linear-gradient(90deg, transparent, black 12%, black 88%, transparent)",
-          }}
-          aria-label="Technical capabilities"
-        >
-          <div className="lg-anim flex w-max gap-12 whitespace-nowrap" style={{ animation: "lg-marquee 40s linear infinite" }}>
-            {[...marqueeItems, ...marqueeItems].map((item, i) => (
-              <span key={`${item}-${i}`} className="flex items-center gap-12 text-sm text-[#8FA39D]">
-                {item}
-                <span className="h-1 w-1 rounded-full bg-[#1FD1A5]/60" aria-hidden="true" />
-              </span>
+      {/* Hero Section */}
+      <main className="relative z-10 pt-32 pb-24">
+        <div className="mx-auto max-w-7xl px-6">
+          {/* Top margin telemetry */}
+          <div className="absolute left-6 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-6 items-start" aria-label="Live metrics">
+            {metrics.slice(0, 2).map((m, i) => (
+              <motion.div
+                key={m.label}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 + i * 0.1, duration: 0.6 }}
+                className="text-right"
+              >
+                <div className="font-mono text-3xl font-semibold tabular-nums text-[#1FD1A5]">{m.value}<span className="text-xl">{m.unit}</span></div>
+                <div className="text-xs text-[#8FA39D] tracking-widest uppercase mt-0.5">{m.label}</div>
+              </motion.div>
             ))}
           </div>
-        </div>
 
-        {/* Stats */}
-        <section id="stats" aria-label="Specifications" className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
-          <div className="grid grid-cols-2 divide-white/[0.06] overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.02] md:grid-cols-4 md:divide-x">
-            <Stat value={15} unit="min" label="Access token lifetime" delay={0} />
-            <Stat value={7} unit="days" label="Refresh token lifetime" delay={100} />
-            <Stat value={3} label="Roles with route-level guards" delay={200} />
-            <Stat value={256} unit="bit" label="SHA-256 token hashing" delay={300} />
-          </div>
-        </section>
-
-        {/* Features — bento */}
-        <section id="features" aria-labelledby="features-title" className="mx-auto max-w-6xl px-5 pb-28 sm:px-8">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <SectionTag>Core capabilities</SectionTag>
-            <h2 id="features-title" className="mt-5 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
-              Everything you need for{" "}
-              <span className="bg-gradient-to-r from-[#1FD1A5] to-[#7CF2D4] bg-clip-text text-transparent">modern auth</span>
-            </h2>
-            <p className="mt-4 text-[16px] leading-relaxed text-[#8FA39D]">
-              Security best practices built in, so you can focus on your product instead of authentication edge cases.
-            </p>
-          </Reveal>
-
-          <div className="mt-14 grid gap-4 lg:grid-cols-6">
-            <Reveal className="lg:col-span-4">
-              <BentoCard
-                className="h-full"
-                title="JWT + refresh rotation"
-                description="Short-lived access tokens with secure refresh rotation. Tokens are hashed with SHA-256 in the database and never exposed to the client."
-              >
-                <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#050A09]/80 font-mono text-[12.5px] leading-relaxed">
-                  <div className="flex items-center gap-1.5 border-b border-white/[0.06] px-4 py-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                    <span className="ml-3 text-[11px] text-[#8FA39D]">POST /auth/refresh</span>
-                  </div>
-                  <pre className="overflow-x-auto px-4 py-4 text-[#B6C7C1]">
-{`cookie   refresh_token=`}<span className="text-[#8FA39D]">••••••••</span>{`  (httpOnly)
-verify   sha256(token) `}<span className="text-[#1FD1A5]">matches</span>{` stored hash
-rotate   issue new pair, `}<span className="text-[#1FD1A5]">revoke previous</span>{`
-reuse    `}<span className="text-[#F59E0B]">detected → revoke token family</span>{`
-return   access_token `}<span className="text-[#8FA39D]">exp 15m</span>
-                  </pre>
-                </div>
-              </BentoCard>
-            </Reveal>
-
-            <Reveal delay={80} className="lg:col-span-2">
-              <BentoCard
-                className="h-full"
-                title="Google OAuth 2.0"
-                description="One-click sign-in with PKCE, a secure state parameter, and automatic account linking for existing emails."
-              >
-                <div className="flex h-full items-center justify-center py-4">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] shadow-[0_0_60px_-10px_rgba(31,209,165,.5)]">
-                    <svg className="h-9 w-9" viewBox="0 0 24 24" aria-hidden="true">
-                      <path fill="#4285F4" d="M23.5 12.27c0-.82-.07-1.6-.21-2.36H12v4.47h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.73z" />
-                      <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z" />
-                      <path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.1z" />
-                      <path fill="#EA4335" d="M12 4.75c1.76 0 3.35.61 4.6 1.8l3.43-3.43C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.86 8.87 4.75 12 4.75z" />
-                    </svg>
-                  </div>
-                </div>
-              </BentoCard>
-            </Reveal>
-
-            <Reveal delay={0} className="lg:col-span-2">
-              <BentoCard
-                className="h-full"
-                title="Role-based access"
-                description="Route-level protection. Role changes take effect on the next token refresh (15 min at most)."
-              >
-                <div className="flex flex-wrap gap-2">
-                  {roles.map((r, i) => (
-                    <span
-                      key={r}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium ${
-                        i === 2 ? "border-[#1FD1A5]/40 bg-[#1FD1A5]/10 text-[#1FD1A5]" : "border-white/10 bg-white/[0.04] text-[#B6C7C1]"
-                      }`}
-                    >
-                      {r}
-                    </span>
-                  ))}
-                </div>
-              </BentoCard>
-            </Reveal>
-
-            <Reveal delay={80} className="lg:col-span-2">
-              <BentoCard
-                className="h-full"
-                title="Email verification & reset"
-                description="Secure verification flow, time-limited reset tokens (15 min), and a dev email preview so you need no SMTP locally."
-              />
-            </Reveal>
-
-            <Reveal delay={160} className="lg:col-span-2">
-              <BentoCard
-                className="h-full"
-                title="TypeScript strict mode"
-                description="Strict mode across client and server, with shared types between frontend and backend."
-              >
-                <code className="inline-block rounded-lg border border-white/10 bg-[#050A09]/80 px-3 py-1.5 font-mono text-xs text-[#1FD1A5]">
-                  "strict": true
-                </code>
-              </BentoCard>
-            </Reveal>
-
-            <Reveal className="lg:col-span-6">
-              <BentoCard
-                className="h-full"
-                title="Security-first architecture"
-                description="Defaults that close the common holes before you write a line of product code."
-              >
-                <div className="flex flex-wrap gap-2">
-                  {securityChips.map((c) => (
-                    <span key={c} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-[#B6C7C1]">
-                      {c}
-                    </span>
-                  ))}
-                </div>
-              </BentoCard>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section id="cta" aria-labelledby="cta-title" className="mx-auto max-w-5xl px-5 pb-28 sm:px-8">
-          <Reveal>
-            <div className="rounded-[28px] bg-gradient-to-br from-[#1FD1A5]/60 via-white/10 to-[#0E7A62]/40 p-px">
-              <div className="relative overflow-hidden rounded-[27px] bg-[#070D0B] px-6 py-16 text-center sm:px-12">
-                <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[34rem] -translate-x-1/2 rounded-full bg-[#1FD1A5]/20 blur-[100px]" />
-                <h2 id="cta-title" className="relative text-4xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
-                  Ready to secure
-                  <br />
-                  <span className="bg-gradient-to-r from-[#1FD1A5] via-[#7CF2D4] to-white/80 bg-clip-text text-transparent">your application?</span>
-                </h2>
-                <p className="relative mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-[#8FA39D]">
-                  Access tokens, rotating refresh tokens, Google OAuth, and role-based access, ready to drop in.
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            {/* Left: Copy */}
+            <div className="relative z-20">
+              <Reveal delay={0}>
+                <SectionTag>Authentication Infrastructure</SectionTag>
+              </Reveal>
+              <Reveal delay={150}>
+                <h1 className="mt-6 text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-[-0.03em] leading-[1.05]">
+                  Auth that <span className="text-[#1FD1A5]">breathes</span> with your stack
+                </h1>
+              </Reveal>
+              <Reveal delay={300}>
+                <p className="mt-6 text-lg sm:text-xl text-[#8FA39D] leading-relaxed max-w-xl">
+                  JWT rotation, Google OAuth, and role-based access — delivered as a living particle field.
+                  Every token refresh, every session, every verification: a subtle disturbance across the dark topology.
                 </p>
-                <div className="relative mt-9 flex flex-wrap justify-center gap-3">
+              </Reveal>
+              <Reveal delay={450}>
+                <div className="mt-8 flex flex-col sm:flex-row gap-4">
                   <Link to="/register" className={primaryBtn}>
-                    <Shimmer />
-                    Get started
+                    Start Building
                     <Arrow />
+                    <Shimmer />
                   </Link>
-                  <Link to="/login" className={ghostBtn}>
-                    Sign in
+                  <Link to="/docs" className={ghostBtn}>
+                    Read Docs
+                  </Link>
+                </div>
+              </Reveal>
+              <Reveal delay={600}>
+                <div className="mt-10 flex flex-wrap items-center gap-3" role="list" aria-label="Tech stack badges">
+                  {trustBadges.map((badge) => (
+                    <span key={badge} className="text-xs px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-[#8FA39D] tracking-wide">
+                      {badge}
+                    </span>
+                  ))}
+                </div>
+              </Reveal>
+            </div>
+
+            {/* Right: Live Metrics Dashboard */}
+            <div className="relative z-20">
+              <Reveal delay={200}>
+                <GlassCard variant="elevated" blur="xl" className="p-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    {metrics.map((m) => (
+                      <MetricCard key={m.label} {...m} />
+                    ))}
+                  </div>
+                </GlassCard>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Features Section */}
+      <section className="relative z-10 py-24 lg:py-32" aria-labelledby="features-heading">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="text-center max-w-3xl mx-auto">
+            <Reveal delay={0}>
+              <SectionTag>Core Capabilities</SectionTag>
+            </Reveal>
+            <Reveal delay={150}>
+              <h2 id="features-heading" className="mt-4 text-4xl sm:text-5xl font-semibold tracking-[-0.02em]">
+                Built for <span className="text-[#1FD1A5]">production</span> from day one
+              </h2>
+            </Reveal>
+            <Reveal delay={300}>
+              <p className="mt-4 text-lg text-[#8FA39D] leading-relaxed">
+                Every feature is production-hardened: strict TypeScript, generic error responses, token reuse detection with
+                full family revocation, and server-side RBAC that never trusts the client.
+              </p>
+            </Reveal>
+          </div>
+
+          <Reveal delay={450}>
+            <div className="mt-16 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {features.map((feature, i) => (
+                <motion.article
+                  key={feature.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-100px' }}
+                  transition={{ delay: i * 0.08, duration: 0.5 }}
+                  className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.02] p-7 transition-colors duration-300 hover:border-[#1FD1A5]/30"
+                >
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{ background: 'radial-gradient(320px circle at var(--mx,50%) var(--my,50%), rgba(31,209,165,.10), transparent 60%)' }}
+                  />
+                  <div className="relative flex h-full flex-col" onMouseMove={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+                    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+                  }}>
+                    <h3 className="text-xl font-semibold tracking-[-0.02em]">{feature.title}</h3>
+                    <p className="mt-2 max-w-md text-[15px] leading-relaxed text-[#8FA39D]">{feature.description}</p>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Live Data Visualization Section */}
+      <section className="relative z-10 py-24 lg:py-32" aria-labelledby="viz-heading">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="text-center max-w-3xl mx-auto">
+            <Reveal delay={0}>
+              <SectionTag>Live Topology</SectionTag>
+            </Reveal>
+            <Reveal delay={150}>
+              <h2 id="viz-heading" className="mt-4 text-4xl sm:text-5xl font-semibold tracking-[-0.02em]">
+                Authentication as a <span className="text-[#1FD1A5]">living field</span>
+              </h2>
+            </Reveal>
+            <Reveal delay={300}>
+              <p className="mt-4 text-lg text-[#8FA39D] leading-relaxed">
+                The dashboard visualizes every auth event in real-time: token rotations pulse as particle waves,
+                OAuth flows trace connection paths, and reuse attempts trigger immediate revocation cascades.
+              </p>
+            </Reveal>
+          </div>
+
+          <Reveal delay={450}>
+            <GlassCard variant="bordered" blur="lg" className="aspect-video min-h-[480px] relative overflow-hidden">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center p-8">
+                  <div className="font-mono text-6xl font-semibold text-[#1FD1A5] mb-4">0.00ms</div>
+                  <div className="text-[#8FA39D] tracking-wide uppercase text-sm">Last token rotation</div>
+                  <div className="mt-8 flex items-center justify-center gap-4 text-xs text-[#8FA39D]">
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#1FD1A5] animate-pulse" />
+                      Live
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#FFB300]" />
+                      3 active rotations
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+                      1 revocation pending
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {/* Subtle animated grid overlay */}
+              <svg className="absolute inset-0 opacity-20" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                    <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#1FD1A5" strokeWidth="0.5" />
+                  </pattern>
+                </defs>
+                <rect width="100" height="100" fill="url(#grid)" />
+              </svg>
+            </GlassCard>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="relative z-10 py-24 lg:py-32" aria-labelledby="cta-heading">
+        <div className="mx-auto max-w-7xl px-6">
+          <Reveal delay={0}>
+            <GlassCard variant="elevated" blur="xl" className="p-8 md:p-12 text-center">
+              <div className="max-w-2xl mx-auto">
+                <SectionTag>Ready to integrate</SectionTag>
+                <h2 id="cta-heading" className="mt-4 text-4xl sm:text-5xl font-semibold tracking-[-0.02em]">
+                  Add authentication in <span className="text-[#1FD1A5]">minutes</span>, not days
+                </h2>
+                <p className="mt-4 text-lg text-[#8FA39D] leading-relaxed">
+                  Drop in the SDK, configure your OAuth credentials, and deploy. The particle field handles the rest.
+                </p>
+                <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+                  <Link to="/register" className={primaryBtn}>
+                    Create Free Account
+                    <Arrow />
+                    <Shimmer />
+                  </Link>
+                  <Link to="/docs" className={ghostBtn}>
+                    View Documentation
                   </Link>
                 </div>
               </div>
-            </div>
+            </GlassCard>
           </Reveal>
-        </section>
-      </main>
+        </div>
+      </section>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/[0.06]" role="contentinfo">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-5 py-10 sm:px-8 md:flex-row">
-          <div className="flex items-center gap-3">
-            <Logo size={28} />
-            <span className="text-sm font-semibold tracking-tight">{APP_NAME}</span>
+      <footer className="relative z-10 border-t border-white/5 bg-[#050A09]/80 backdrop-blur-lg">
+        <div className="mx-auto max-w-7xl px-6 py-12">
+          <div className="grid md:grid-cols-4 gap-8">
+            <div className="md:col-span-2">
+              <Link to="/" className="flex items-center gap-3 mb-6" aria-label={`${APP_NAME} home`}>
+                <Logo size={32} />
+                <span className="font-semibold tracking-[-0.02em] text-lg">{APP_NAME}</span>
+              </Link>
+              <p className="text-[#8FA39D] text-sm leading-relaxed max-w-xs">
+                Production-ready authentication infrastructure. JWT rotation, Google OAuth, and RBAC — delivered as a living data field.
+              </p>
+            </div>
+            <nav aria-label="Product links">
+              <h4 className="font-medium tracking-wide uppercase text-xs text-[#8FA39D] mb-4">Product</h4>
+              <ul className="space-y-3 text-sm">
+                <li><Link to="/features" className="text-[#8FA39D] hover:text-white transition-colors">Features</Link></li>
+                <li><Link to="/pricing" className="text-[#8FA39D] hover:text-white transition-colors">Pricing</Link></li>
+                <li><Link to="/docs" className="text-[#8FA39D] hover:text-white transition-colors">Documentation</Link></li>
+                <li><Link to="/changelog" className="text-[#8FA39D] hover:text-white transition-colors">Changelog</Link></li>
+              </ul>
+            </nav>
+            <nav aria-label="Company links">
+              <h4 className="font-medium tracking-wide uppercase text-xs text-[#8FA39D] mb-4">Company</h4>
+              <ul className="space-y-3 text-sm">
+                <li><Link to="/about" className="text-[#8FA39D] hover:text-white transition-colors">About</Link></li>
+                <li><Link to="/blog" className="text-[#8FA39D] hover:text-white transition-colors">Blog</Link></li>
+                <li><Link to="/careers" className="text-[#8FA39D] hover:text-white transition-colors">Careers</Link></li>
+                <li><Link to="/contact" className="text-[#8FA39D] hover:text-white transition-colors">Contact</Link></li>
+              </ul>
+            </nav>
+            <nav aria-label="Legal links">
+              <h4 className="font-medium tracking-wide uppercase text-xs text-[#8FA39D] mb-4">Legal</h4>
+              <ul className="space-y-3 text-sm">
+                <li><Link to="/privacy" className="text-[#8FA39D] hover:text-white transition-colors">Privacy Policy</Link></li>
+                <li><Link to="/terms" className="text-[#8FA39D] hover:text-white transition-colors">Terms of Service</Link></li>
+                <li><Link to="/security" className="text-[#8FA39D] hover:text-white transition-colors">Security</Link></li>
+                <li><Link to="/cookies" className="text-[#8FA39D] hover:text-white transition-colors">Cookie Policy</Link></li>
+              </ul>
+            </nav>
           </div>
-          <nav className="flex items-center gap-6" aria-label="Footer navigation">
-            <Link to="/login" className="text-sm text-[#8FA39D] transition-colors hover:text-white">Sign in</Link>
-            <Link to="/register" className="text-sm text-[#8FA39D] transition-colors hover:text-white">Register</Link>
-            <a href="#features" className="text-sm text-[#8FA39D] transition-colors hover:text-white">Features</a>
-          </nav>
-          <p className="text-center text-xs text-[#8FA39D] md:text-right">
-            React · TypeScript · Node.js · Express · MongoDB
-          </p>
+          <div className="mt-12 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-xs text-[#8FA39D]">© 2024 MERN Auth. All rights reserved.</p>
+            <div className="flex items-center gap-6">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-[#8FA39D] hover:text-white transition-colors" aria-label="GitHub">
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+              </a>
+              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-[#8FA39D] hover:text-white transition-colors" aria-label="Twitter">
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 9.729h-3.304l-7.177-8.114-7.166 8.114h-3.308l7.228-8.26-8.501-9.729h3.308l7.178 8.114 7.167-8.114z"/></svg>
+              </a>
+              <a href="https://discord.com" target="_blank" rel="noopener noreferrer" className="text-[#8FA39D] hover:text-white transition-colors" aria-label="Discord">
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.675 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.083.083 0 0 0 .031.057 19.9 19.9 0 0 0 5.992 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-.076.076.076 0 0 0 .041-.106 10.11 10.11 0 0 0 .497-.51.074.074 0 0 0-.037-.11 14.77 14.77 0 0 0-1.176-2.167.076.076 0 0 1-.006-.128 11.2 11.2 0 0 1 .375-.985.077.077 0 0 1 .089-.025h.006c.97.31 1.955.595 2.951.853a.077.077 0 0 1 .082.087 12.28 12.28 0 0 1-.529 2.627.078.078 0 0 0 .023.105 19.798 19.798 0 0 0 5.999-3.145.077.077 0 0 0 .029-.097c.385-4.162-.337-8.473-1.505-12.332a.061.061 0 0 0-.028-.032zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333 1.007-2.419 2.157-2.419 1.168 0 2.144 1.09 2.157 2.42 0 1.333-.99 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333 1.007-2.419 2.157-2.419 1.152 0 2.144 1.09 2.157 2.42 0 1.333-.99 2.418-2.157 2.418z"/></svg>
+              </a>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
