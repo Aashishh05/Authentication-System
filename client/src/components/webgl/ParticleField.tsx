@@ -4,9 +4,6 @@ import * as THREE from 'three';
 
 interface ParticleFieldProps {
   count?: number;
-  colorA?: string;
-  colorB?: string;
-  accent?: string;
   speed?: number;
   size?: number;
   className?: string;
@@ -138,9 +135,6 @@ function ParticleFieldMesh({
 
 export function ParticleField({
   count = 2000,
-  colorA = '#050A09',
-  colorB = '#0A1F16',
-  accent = '#1FD1A5',
   speed = 1.0,
   size = 1.0,
   className = '',
@@ -156,9 +150,6 @@ export function ParticleField({
       <color attach="background" args={['#050A09']} />
       <ParticleFieldMesh
         count={count}
-        colorA={colorA}
-        colorB={colorB}
-        accent={accent}
         speed={speed}
         size={size}
         reduced={reduced}
