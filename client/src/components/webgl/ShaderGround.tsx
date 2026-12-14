@@ -149,6 +149,9 @@ function ShaderGroundMesh({
       depthWrite: false,
     }), [uniforms]);
 
+  // @oxlint-disable react-hooks/exhaustive-deps
+  // @oxlint-disable react/no-immutable-props
+  // Modifying uniforms in useFrame is the correct pattern for Three.js shader animation
   useFrame(({ clock }) => {
     if (!reduced) {
       uniforms.uTime.value = clock.getElapsedTime();
@@ -169,10 +172,11 @@ function ShaderGroundMesh({
     uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
   };
 
+  // @oxlint-disable-react-hooks/exhaustive-deps
   useEffect(() => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [handleResize]);
 
   return (
     <mesh onPointerMove={handleMouseMove} geometry={new THREE.PlaneGeometry(2, 2)} material={material} />

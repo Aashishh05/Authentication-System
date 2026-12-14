@@ -106,6 +106,29 @@ export default function Dashboard() {
                 Moderation
               </Link>
             )}
+
+            <Link
+              to="/mfa-setup"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              style={{ animationDelay: "200ms" }}
+            >
+              <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 2a1 1 0 0 0-1 1v7.268c4.524.889 8 5.24 8 10.732V20a1 1 0 0 1-1 1h-5v-4H8v4H3a1 1 0 0 1-1-1v-8.268C3 14.24 6.476 9.889 11 9V4a1 1 0 0 0-1-1z" />
+              </svg>
+              Security
+            </Link>
+
+            <Link
+              to="/sessions"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              style={{ animationDelay: "220ms" }}
+            >
+              <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+              Sessions
+            </Link>
           </nav>
 
           <div className="p-4 border-t border-white/5">

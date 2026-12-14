@@ -60,9 +60,6 @@ const fragmentShader = `
 
 function ParticleFieldMesh({
   count = 2000,
-  _colorA = '#050A09',
-  _colorB = '#0A1F16',
-  _accent = '#1FD1A5',
   speed = 1.0,
   size = 1.0,
   reduced = false

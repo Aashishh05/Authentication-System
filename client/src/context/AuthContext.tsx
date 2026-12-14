@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { setAccessToken } from "../api/axios";
-import { loginRequest, registerRequest, refreshRequest, logoutRequest } from "../api/auth.api";
-import type { AuthContextType, LoginPayload, RegisterPayload, Role, User } from "../types/auth";
+import { loginRequest, registerRequest, refreshRequest, logoutRequest, verifyMFAChallenge as verifyMFAChallengeApi } from "../api/auth.api";
+import type { AuthContextType, LoginPayload, RegisterPayload, Role, User, LoginResponse } from "../types/auth";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -38,10 +38,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener("auth:logout", onForcedLogout);
   }, []);
 
-  const login = async (payload: LoginPayload) => {
+  const login = async (payload: LoginPayload): Promise<LoginResponse> => {
     const data = await loginRequest(payload);
-    setAccessToken(data.accessToken);
-    setUser(data.user);
+    if (!data.mfaRequired) {
+      setAccessToken(data.accessToken);
+      setUser(data.user);
+    }
+    return data;
   };
 
   const register = async (payload: RegisterPayload) => {
@@ -58,11 +61,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const verifyMFAChallenge = async (challengeToken: string, code: string) => {
+    const data = await verifyMFAChallengeApi(challengeToken, code);
+    setAccessToken(data.accessToken);
+    setUser(data.user);
+  };
+
   const hasRole = (...roles: Role[]) => !!user && roles.includes(user.role);
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, isAuthenticated: !!user, login, register, logout, restoreSession, hasRole }}
+      value={{ user, isLoading, isAuthenticated: !!user, login, register, logout, restoreSession, verifyMFAChallenge, hasRole }}
     >
       {children}
     </AuthContext.Provider>

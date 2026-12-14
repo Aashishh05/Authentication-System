@@ -19,8 +19,6 @@ function Arrow() {
 
 export default function OAuthCallback() {
   const reduced = useReducedMotion();
-  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
-  const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -33,21 +31,28 @@ export default function OAuthCallback() {
   const code = searchParams.get("code");
   const error = searchParams.get("error");
 
-  useEffect(() => {
-    if (error) {
-      setErrorMessage("Google sign-in was cancelled or failed");
-      setStatus("error");
-      return;
-    }
+  // Use initializer functions to derive initial state from URL params
+  const [status, setStatus] = useState<"loading" | "success" | "error">(() => {
+    if (error) return "error";
+    if (!code) return "error";
+    return "loading";
+  });
+  const [errorMessage, setErrorMessage] = useState<string>(() => {
+    if (error) return "Google sign-in was cancelled or failed";
+    if (!code) return "Invalid callback";
+    return "";
+  });
 
-    if (!code) {
-      setErrorMessage("Invalid callback");
-      setStatus("error");
-      return;
-    }
+  useEffect(() => {
+    // OAuth callback URL params are static once navigated to
+    // Initial state derived from params above, this handles login flow
+    if (status !== "loading") return;
+
+    // Error cases already handled by state initializer
+    if (error || !code) return;
 
     let cancelled = false;
-    loginWithGoogle(code)
+    loginWithGoogle(code!)
       .then(() => {
         if (!cancelled) setStatus("success");
       })
@@ -61,7 +66,8 @@ export default function OAuthCallback() {
     return () => {
       cancelled = true;
     };
-  }, [code, error]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, error, status]);
 
   return (
     <div

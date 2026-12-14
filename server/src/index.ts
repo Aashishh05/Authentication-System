@@ -7,6 +7,8 @@ import passport from "passport";
 import helmet from "helmet";
 import { config } from "./config";
 import authRoutes from "./routes/auth.routes";
+import mfaRoutes from "./routes/mfa.routes";
+import sessionRoutes from "./routes/session.routes";
 import { authenticate, authorize } from "./middleware/auth";
 import { authLimiter, loginLimiter, forgotPasswordLimiter } from "./middleware/rateLimit";
 import { AppError } from "./errors";
@@ -37,6 +39,8 @@ app.use("/api/auth/forgot-password", forgotPasswordLimiter);
 
 // Mount auth routes
 app.use("/api/auth", authRoutes);
+app.use("/api/auth/mfa", mfaRoutes);
+app.use("/api/auth/sessions", sessionRoutes);
 
 // Example role-protected route
 app.get("/api/admin/users",

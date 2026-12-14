@@ -49,6 +49,9 @@ export const config = {
     callbackUrl: process.env.GOOGLE_CALLBACK_URL,
   },
 
+  // App
+  appName: "Authentication System",
+
   // Bcrypt
   bcryptRounds: 12,
 

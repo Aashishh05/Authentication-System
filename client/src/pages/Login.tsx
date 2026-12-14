@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { ShaderGround, ParticleField, GlassCard, GlassCardHeader, GlassCardContent, GlassCardFooter, useReducedMotion } from '../components/webgl';
 
 type Field = 'email' | 'password';
+type LoginStep = 'credentials' | 'mfa';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -34,10 +35,15 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [loginStep, setLoginStep] = useState<LoginStep>('credentials');
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaError, setMfaError] = useState('');
+  const [challengeToken, setChallengeToken] = useState('');
+  const [mfaTouched, setMfaTouched] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, verifyMFAChallenge } = useAuth();
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? '/dashboard';
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
@@ -69,13 +75,48 @@ export default function Login() {
 
     setLoading(true);
     try {
-      await login({ email, password, rememberMe });
+      const response = await login({ email, password, rememberMe });
+      if (response.mfaRequired && response.challengeToken) {
+        setChallengeToken(response.challengeToken);
+        setLoginStep('mfa');
+        setLoading(false);
+        return;
+      }
       navigate(from, { replace: true });
     } catch (err) {
       setError(isAxiosError(err) ? err.response?.data?.message ?? 'Login failed' : 'Login failed');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleMFASubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setMfaError('');
+    setMfaTouched(true);
+
+    if (!mfaCode.trim() || mfaCode.length !== 6) {
+      setMfaError('Enter a valid 6-digit code');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await verifyMFAChallenge(challengeToken, mfaCode);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setMfaError(isAxiosError(err) ? err.response?.data?.message ?? 'Invalid code. Please try again.' : 'Invalid code. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBackToCredentials = () => {
+    setLoginStep('credentials');
+    setChallengeToken('');
+    setMfaCode('');
+    setMfaError('');
+    setMfaTouched(false);
   };
 
   const handleGoogle = () => {
@@ -134,141 +175,228 @@ export default function Login() {
             </GlassCardHeader>
 
             <GlassCardContent className="px-6 py-5">
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                {error && (
-                  <div
-                    role="alert"
-                    className="lg-rise flex items-start gap-3 rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 px-4 py-3 text-sm text-[#FCA5A5]"
-                  >
-                    <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 8v4M12 16h.01" />
-                    </svg>
-                    {error}
-                  </div>
-                )}
-
-                <div className="lg-rise" style={{ animationDelay: '100ms' }}>
-                  <div className="relative">
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      autoComplete="email"
-                      autoFocus
-                      placeholder=" "
-                      value={email}
-                      onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-                      onBlur={() => handleBlur('email')}
-                      disabled={loading}
-                      aria-invalid={!!emailError}
-                      aria-describedby={emailError ? 'email-error' : undefined}
-                      className={`${inputBase} ${emailError ? inputBad : inputOk}`}
-                    />
-                    <label htmlFor="email" className={labelBase}>
-                      Email address
-                    </label>
-                  </div>
-                  {emailError && (
-                    <p id="email-error" className="mt-1.5 pl-1 text-[13px] text-[#F87171]">
-                      {emailError}
-                    </p>
-                  )}
-                </div>
-
-                <div className="lg-rise" style={{ animationDelay: '180ms' }}>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      id="password"
-                      name="password"
-                      autoComplete="current-password"
-                      placeholder=" "
-                      value={password}
-                      onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-                      onBlur={() => handleBlur('password')}
-                      disabled={loading}
-                      aria-invalid={!!passwordError}
-                      aria-describedby={passwordError ? 'password-error' : undefined}
-                      className={`${inputBase} pr-12 ${passwordError ? inputBad : inputOk}`}
-                    />
-                    <label htmlFor="password" className={labelBase}>
-                      Password
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      disabled={loading}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8FA39D] transition-colors hover:text-[#1FD1A5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50"
+              {loginStep === 'credentials' ? (
+                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                  {error && (
+                    <div
+                      role="alert"
+                      className="lg-rise flex items-start gap-3 rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 px-4 py-3 text-sm text-[#FCA5A5]"
                     >
-                      {showPassword ? (
-                        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22" />
-                          <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-                        </svg>
+                      <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4M12 16h.01" />
+                      </svg>
+                      {error}
+                    </div>
+                  )}
+
+                  <div className="lg-rise" style={{ animationDelay: '100ms' }}>
+                    <div className="relative">
+                      <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autoComplete="email"
+                        autoFocus
+                        placeholder=" "
+                        value={email}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+                        onBlur={() => handleBlur('email')}
+                        disabled={loading}
+                        aria-invalid={!!emailError}
+                        aria-describedby={emailError ? 'email-error' : undefined}
+                        className={`${inputBase} ${emailError ? inputBad : inputOk}`}
+                      />
+                      <label htmlFor="email" className={labelBase}>
+                        Email address
+                      </label>
+                    </div>
+                    {emailError && (
+                      <p id="email-error" className="mt-1.5 pl-1 text-[13px] text-[#F87171]">
+                        {emailError}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="lg-rise" style={{ animationDelay: '180ms' }}>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        id="password"
+                        name="password"
+                        autoComplete="current-password"
+                        placeholder=" "
+                        value={password}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                        onBlur={() => handleBlur('password')}
+                        disabled={loading}
+                        aria-invalid={!!passwordError}
+                        aria-describedby={passwordError ? 'password-error' : undefined}
+                        className={`${inputBase} pr-12 ${passwordError ? inputBad : inputOk}`}
+                      />
+                      <label htmlFor="password" className={labelBase}>
+                        Password
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        disabled={loading}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8FA39D] transition-colors hover:text-[#1FD1A5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50"
+                      >
+                        {showPassword ? (
+                          <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22" />
+                            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                          </svg>
+                        ) : (
+                          <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                    <div className="mt-1.5 flex items-start justify-between gap-3 pl-1">
+                      <p id="password-error" className="text-[13px] text-[#F87171]">
+                        {passwordError}
+                      </p>
+                      <Link
+                        to="/forgot-password"
+                        className="ml-auto shrink-0 text-[13px] text-[#8FA39D] transition-colors hover:text-[#1FD1A5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 rounded"
+                      >
+                        Forgot password?
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="lg-rise pt-1" style={{ animationDelay: '260ms' }}>
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        id="remember-me"
+                        name="rememberMe"
+                        checked={rememberMe}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => setRememberMe(e.target.checked)}
+                        disabled={loading}
+                        className="h-4 w-4 rounded border-white/20 bg-white/[0.03] text-[#1FD1A5] focus:ring-2 focus:ring-[#1FD1A5]/50 focus:ring-offset-2 focus:ring-offset-[#050A09] transition-colors cursor-pointer"
+                      />
+                      <label htmlFor="remember-me" className="text-sm text-[#8FA39D] cursor-pointer select-none">
+                        Remember me
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="lg-rise pt-2" style={{ animationDelay: '340ms' }}>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                    >
+                      <Shimmer />
+                      {loading ? (
+                        <>
+                          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" style={{ animation: 'lg-spin .8s linear infinite' }} aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" />
+                            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                          </svg>
+                          Signing in...
+                        </>
                       ) : (
-                        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
+                        <>
+                          Sign in
+                          <Arrow />
+                        </>
                       )}
                     </button>
                   </div>
-                  <div className="mt-1.5 flex items-start justify-between gap-3 pl-1">
-                    <p id="password-error" className="text-[13px] text-[#F87171]">
-                      {passwordError}
-                    </p>
-                    <Link
-                      to="/forgot-password"
-                      className="ml-auto shrink-0 text-[13px] text-[#8FA39D] transition-colors hover:text-[#1FD1A5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 rounded"
+                </form>
+              ) : (
+                <form onSubmit={handleMFASubmit} noValidate className="space-y-4">
+                  {mfaError && (
+                    <div
+                      role="alert"
+                      className="lg-rise flex items-start gap-3 rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 px-4 py-3 text-sm text-[#FCA5A5]"
                     >
-                      Forgot password?
-                    </Link>
-                  </div>
-                </div>
+                      <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4M12 16h.01" />
+                      </svg>
+                      {mfaError}
+                    </div>
+                  )}
 
-                <div className="lg-rise pt-1" style={{ animationDelay: '260ms' }}>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      id="remember-me"
-                      name="rememberMe"
-                      checked={rememberMe}
-                      onChange={(e: ChangeEvent<HTMLInputElement>) => setRememberMe(e.target.checked)}
-                      disabled={loading}
-                      className="h-4 w-4 rounded border-white/20 bg-white/[0.03] text-[#1FD1A5] focus:ring-2 focus:ring-[#1FD1A5]/50 focus:ring-offset-2 focus:ring-offset-[#050A09] transition-colors cursor-pointer"
-                    />
-                    <label htmlFor="remember-me" className="text-sm text-[#8FA39D] cursor-pointer select-none">
-                      Remember me
-                    </label>
-                  </div>
-                </div>
-
-                <div className="lg-rise pt-2" style={{ animationDelay: '340ms' }}>
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
-                  >
-                    <Shimmer />
-                    {loading ? (
-                      <>
-                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" style={{ animation: 'lg-spin .8s linear infinite' }} aria-hidden="true">
-                          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" />
-                          <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                        </svg>
-                        Signing in...
-                      </>
-                    ) : (
-                      <>
-                        Sign in
-                        <Arrow />
-                      </>
+                  <div className="lg-rise" style={{ animationDelay: '100ms' }}>
+                    <p className="text-[15px] text-[#8FA39D] mb-4">
+                      Enter the 6-digit code from your authenticator app.
+                    </p>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        id="mfa-code"
+                        name="mfaCode"
+                        autoComplete="one-time-code"
+                        autoFocus
+                        placeholder=" "
+                        value={mfaCode}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => setMfaCode(e.target.value)}
+                        onBlur={() => setMfaTouched(true)}
+                        disabled={loading}
+                        maxLength={6}
+                        aria-invalid={!!(mfaTouched && mfaError)}
+                        aria-describedby={mfaTouched && mfaError ? 'mfa-error' : undefined}
+                        className={`${inputBase} ${mfaTouched && mfaError ? inputBad : inputOk} text-center tracking-widest text-[20px]`}
+                      />
+                      <label htmlFor="mfa-code" className={labelBase}>
+                        Authenticator code
+                      </label>
+                    </div>
+                    {mfaTouched && mfaError && (
+                      <p id="mfa-error" className="mt-1.5 pl-1 text-[13px] text-[#F87171]">
+                        {mfaError}
+                      </p>
                     )}
-                  </button>
-                </div>
-              </form>
+                  </div>
+
+                  <div className="lg-rise pt-2" style={{ animationDelay: '180ms' }}>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                    >
+                      <Shimmer />
+                      {loading ? (
+                        <>
+                          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" style={{ animation: 'lg-spin .8s linear infinite' }} aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" />
+                            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                          </svg>
+                          Verifying...
+                        </>
+                      ) : (
+                        <>
+                          Verify
+                          <Arrow />
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="lg-rise pt-1" style={{ animationDelay: '260ms' }}>
+                    <button
+                      type="button"
+                      onClick={handleBackToCredentials}
+                      disabled={loading}
+                      className="w-full flex h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] text-[15px] font-medium text-white transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] active:scale-[0.985] disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                    >
+                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M19 12H5M12 19l-7-7 7-7" />
+                      </svg>
+                      Back
+                    </button>
+                  </div>
+                </form>
+              )}
             </GlassCardContent>
 
             <GlassCardFooter className="px-6 py-4">

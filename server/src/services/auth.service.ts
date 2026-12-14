@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import express from "express";
+import jwt from "jsonwebtoken";
 import User, { IUser } from "../models/User";
 import {
   signAccessToken,
@@ -77,10 +78,20 @@ export const login = async (
   email: string,
   password: string,
   res: express.Response
-): Promise<{ accessToken: string; user: UserPublic }> => {
-  const user = await User.findOne({ email }).select("+password");
+): Promise<{ accessToken: string; user: UserPublic } | { mfaRequired: true; challengeToken: string }> => {
+  const user = await User.findOne({ email }).select("+password +mfaEnabled +mfaSecret");
   if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
     throw new UnauthorizedError("Invalid email or password");
+  }
+
+  // If MFA is enabled, return challenge token instead of full login
+  if (user.mfaEnabled) {
+    const challengeToken = jwt.sign(
+      { id: user._id.toString(), challenge: "mfa" },
+      config.accessTokenSecret,
+      { expiresIn: "5m" }
+    );
+    return { mfaRequired: true, challengeToken };
   }
 
   const accessToken = await issueTokens(user, res);

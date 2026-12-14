@@ -12,6 +12,8 @@ import VerifyEmail from "./pages/VerifyEmail";
 import Dashboard from "./pages/Dashboard";
 import AdminPanel from "./pages/AdminPanel";
 import Unauthorized from "./pages/Unauthorized";
+import MFASetup from "./pages/MFASetup";
+import Sessions from "./pages/Sessions";
 
 const App = () => (
   <BrowserRouter>
@@ -32,6 +34,8 @@ const App = () => (
         {/* Logged-in users */}
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/mfa-setup" element={<MFASetup />} />
+          <Route path="/sessions" element={<Sessions />} />
 
           {/* Admin only */}
           <Route element={<RoleRoute allowed={["admin"]} />}>

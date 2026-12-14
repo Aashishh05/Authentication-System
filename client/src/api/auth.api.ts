@@ -1,8 +1,17 @@
 import { api } from "./axios";
-import type { AuthResponse, LoginPayload, RegisterPayload, User } from "../types/auth";
+import type {
+  AuthResponse,
+  LoginPayload,
+  RegisterPayload,
+  User,
+  MFAStatus,
+  MFASetupResponse,
+  LoginResponse,
+  SessionInfo,
+} from "../types/auth";
 
 export const loginRequest = (payload: LoginPayload) =>
-  api.post<AuthResponse>("/auth/login", payload).then((r) => r.data);
+  api.post<LoginResponse>("/auth/login", payload).then((r) => r.data);
 
 export const registerRequest = (payload: RegisterPayload) =>
   api.post<{ message: string }>("/auth/register", payload).then((r) => r.data);
@@ -32,3 +41,36 @@ export const loginWithGoogle = (code: string) =>
 
 export const resendVerificationRequest = () =>
   api.post<{ message: string }>("/auth/resend-verification").then((r) => r.data);
+
+// ---- MFA / TOTP ----
+
+export const getMFAStatus = () =>
+  api.get<MFAStatus>("/auth/mfa/status").then((r) => r.data);
+
+export const setupMFA = () =>
+  api.post<MFASetupResponse>("/auth/mfa/setup").then((r) => r.data);
+
+export const verifyMFA = (code: string) =>
+  api.post<{ message: string }>("/auth/mfa/verify", { code }).then((r) => r.data);
+
+export const disableMFA = (password: string, code?: string) =>
+  api.post<{ message: string }>("/auth/mfa/disable", { password, code }).then((r) => r.data);
+
+export const regenerateBackupCodes = (password: string, code?: string) =>
+  api.post<{ backupCodes: string[] }>("/auth/mfa/regenerate-backup", { password, code }).then((r) => r.data);
+
+// ---- MFA login challenge ----
+
+export const verifyMFAChallenge = (challengeToken: string, code: string) =>
+  api.post<AuthResponse>("/auth/mfa/challenge", { challengeToken, code }).then((r) => r.data);
+
+// ---- Sessions ----
+
+export const getSessions = () =>
+  api.get<{ sessions: SessionInfo[] }>("/auth/sessions").then((r) => r.data.sessions);
+
+export const revokeSession = (sessionId: string) =>
+  api.delete<{ message: string }>(`/auth/sessions/${sessionId}`).then((r) => r.data);
+
+export const revokeAllOtherSessions = () =>
+  api.delete<{ message: string }>("/auth/sessions").then((r) => r.data);

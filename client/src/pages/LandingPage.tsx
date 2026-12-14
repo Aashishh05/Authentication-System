@@ -42,11 +42,10 @@ function useInView<T extends HTMLElement>(threshold = 0.2) {
 }
 
 function useCountUp(target: number, active: boolean, reduced: boolean) {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(() => reduced ? target : 0);
   useEffect(() => {
     if (!active) return;
     if (reduced) {
-      setCount(target);
       return;
     }
     let raf = 0;
@@ -99,13 +98,13 @@ function SectionTag({ children }: { children: ReactNode }) {
   );
 }
 
-function MetricCard({ label, value, unit, delay = 0, trend }: { label: string; value: number; unit?: string; delay?: number; trend?: string }) {
+function MetricCard({ label, value, unit, trend }: { label: string; value: number; unit?: string; trend?: string }) {
   const reduced = useReducedMotion();
   const [ref, inView] = useInView<HTMLDivElement>(0.4);
   const count = useCountUp(value, inView, reduced);
 
   return (
-    <GlassCard variant="elevated" blur="lg" className="p-6 group">
+    <GlassCard ref={ref} variant="elevated" blur="lg" className="p-6 group">
       <div className="flex items-baseline justify-between gap-4">
         <div>
           <div className="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl text-white">

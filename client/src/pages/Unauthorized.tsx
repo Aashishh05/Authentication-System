@@ -95,11 +95,9 @@ const Unauthorized = () => {
 
           <div className="lg-rise max-w-lg" style={{ animationDelay: "300ms" }}>
             <h2 className="text-5xl font-semibold leading-[1.05] tracking-[-0.03em] xl:text-6xl">
-              Access
+              <span className="text-[#EF4444]">Access</span>
               <br />
-              <span className="bg-gradient-to-r from-[#EF4444] via-[#F87171] to-white/80 bg-clip-text text-transparent">
-                restricted.
-              </span>
+              <span>restricted.</span>
             </h2>
             <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[#8FA39D]">
               You don't have permission to view this page. Your current role doesn't grant access to this area.

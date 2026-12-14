@@ -1,4 +1,4 @@
-import { forwardRef, CSSProperties } from 'react';
+import { forwardRef, type CSSProperties } from 'react';
 
 interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'default' | 'elevated' | 'subtle' | 'bordered';
@@ -7,7 +7,7 @@ interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
 }
 
-const variantStyles: Record<GlassCardProps['variant'], CSSProperties> = {
+const variantStyles: Record<NonNullable<GlassCardProps['variant']>, CSSProperties> = {
   default: {
     background: 'rgba(10, 31, 22, 0.4)',
     borderColor: 'rgba(31, 209, 165, 0.15)',
@@ -32,7 +32,7 @@ const variantStyles: Record<GlassCardProps['variant'], CSSProperties> = {
   },
 };
 
-const blurStyles: Record<GlassCardProps['blur'], CSSProperties> = {
+const blurStyles: Record<NonNullable<GlassCardProps['blur']>, CSSProperties> = {
   none: {},
   sm: { backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' },
   md: { backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)' },
