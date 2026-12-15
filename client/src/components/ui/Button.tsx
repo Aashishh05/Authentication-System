@@ -12,22 +12,22 @@ const buttonBaseClasses = `
 
 const buttonVariants = {
   primary: `
-    bg-gradient-to-r from-[#1FD1A5] to-[#0E8F73]
-    text-[#050A09]
+    bg-gradient-to-r from-[#6366F1] to-[#8B5CF6]
+    text-[#0F0F1A]
     shadow-md hover:shadow-lg
     hover:brightness-105
   `,
   secondary: `
-    bg-[#0E1614]
-    text-[#F2F7F5]
-    border border-[#1C3A32]
+    bg-[#0F0F1A]
+    text-[#F8FAFC]
+    border border-[#374151]
     shadow-sm hover:shadow-md
-    hover:bg-[#0F2A24] hover:border-[#C8D8D2]
+    hover:bg-[#1F2937] hover:border-[#4B5563]
   `,
   ghost: `
     bg-transparent
-    text-[#8FA39D]
-    hover:bg-[#0F2A24] hover:text-[#F2F7F5]
+    text-[#6366F1]/70
+    hover:bg-[#1F2937] hover:text-[#6366F1]
   `,
   danger: `
     bg-[#EF4444]
@@ -36,10 +36,10 @@ const buttonVariants = {
     hover:bg-[#F87171]
   `,
   glass: `
-    bg-[#0E221C]
-    text-[#C8D8D2]
-    border border-[#1C3A32]
-    shadow-md hover:shadow-lg hover:bg-[#0F2A24]
+    bg-[#0F0F1A]/60
+    text-[#CBD5E1]
+    border border-[#374151]
+    shadow-md hover:shadow-lg hover:bg-[#1F2937]/60
     backdrop-blur-sm
   `,
 };

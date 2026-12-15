@@ -28,7 +28,7 @@ export default function AdminPanel() {
 
   const getRoleColor = (role: string) => {
     switch (role) {
-      case "admin": return "bg-[#1FD1A5]/20 text-[#1FD1A5] border-[#1FD1A5]/30";
+      case "admin": return "bg-[#6366F1]/20 text-[#6366F1] border-[#6366F1]/30";
       case "moderator": return "bg-[#FFB300]/20 text-[#FFB300] border-[#FFB300]/30";
       default: return "bg-white/10 text-[#8FA39D] border-white/10";
     }
@@ -83,8 +83,8 @@ export default function AdminPanel() {
         <aside className="lg-rise w-64 lg:w-72 border-r border-white/5 bg-[#050A09]/60 backdrop-blur-lg flex flex-col min-h-screen" style={{ animationDelay: "0ms" }}>
           <div className="p-6 border-b border-white/5">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#1FD1A5]/30 bg-[#1FD1A5]/10">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#1FD1A5] shadow-[0_0_18px_#1FD1A5]" />
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#6366F1]/30 bg-[#6366F1]/10">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#6366F1] shadow-[0_0_18px_#6366F1]" />
               </div>
               <span className="font-semibold tracking-tight text-lg">Auth System</span>
             </div>
@@ -93,7 +93,7 @@ export default function AdminPanel() {
           <nav className="flex-1 p-4 space-y-1" aria-label="Admin navigation">
             <Link
               to="/dashboard"
-              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
               style={{ animationDelay: "100ms" }}
             >
               <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -105,10 +105,10 @@ export default function AdminPanel() {
 
             <Link
               to="/admin"
-              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#1FD1A5] bg-white/[0.03] border border-white/10 transition-colors hover:bg-white/[0.05] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#6366F1] bg-white/[0.03] border border-white/10 transition-colors hover:bg-white/[0.05] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
               style={{ animationDelay: "140ms" }}
             >
-              <svg className="h-5 w-5 shrink-0 text-[#1FD1A5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <svg className="h-5 w-5 shrink-0 text-[#6366F1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="6" x2="12" y2="18" />
                 <line x1="6" y1="12" x2="18" y2="12" />
@@ -169,7 +169,7 @@ export default function AdminPanel() {
                 {loading ? (
                   <div className="flex justify-center py-12">
                     <div className="flex items-center gap-3">
-                      <svg className="h-8 w-8 text-[#1FD1A5] animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <svg className="h-8 w-8 text-[#6366F1] animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" />
                         <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                       </svg>
@@ -205,7 +205,7 @@ export default function AdminPanel() {
                               <select
                                 value={u.role}
                                 onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                                className={`inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-medium border ${getRoleColor(u.role)} cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]`}
+                                className={`inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-medium border ${getRoleColor(u.role)} cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]`}
                               >
                                 <option value="user">User</option>
                                 <option value="moderator">Moderator</option>
@@ -213,8 +213,8 @@ export default function AdminPanel() {
                               </select>
                             </td>
                             <td className="p-4">
-                              <span className={`inline-flex items-center gap-1.5 text-sm ${u.isVerified ? "text-[#7CF2D4]" : "text-[#F87171]"}`}>
-                                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: u.isVerified ? "#1FD1A5" : "#F87171" }} />
+                              <span className={`inline-flex items-center gap-1.5 text-sm ${u.isVerified ? "text-[#A5B4FC]" : "text-[#F87171]"}`}>
+                                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: u.isVerified ? "#6366F1" : "#F87171" }} />
                                 {u.isVerified ? "Verified" : "Not verified"}
                               </span>
                             </td>

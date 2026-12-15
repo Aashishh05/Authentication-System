@@ -2,8 +2,8 @@ import { type ComponentProps } from "react";
 import { cn } from "../utils";
 
 const cardBaseClasses = `
-  bg-[#0E1614]
-  border border-[#1C3A32]
+  bg-[#11091C]
+  border border-[#24243E]
   rounded-xl
   shadow-xl
   overflow-hidden
@@ -27,7 +27,7 @@ const Card = ({ className, children, ...props }: CardProps) => {
 
 const CardHeader = ({ className, children, ...props }: ComponentProps<"div">) => (
   <div
-    className={cn("px-6 py-5 border-b border-[#1C3A32]", className)}
+    className={cn("px-6 py-5 border-b border-[#24243E]", className)}
     {...props}
   >
     {children}
@@ -45,7 +45,7 @@ const CardBody = ({ className, children, ...props }: ComponentProps<"div">) => (
 
 const CardFooter = ({ className, children, ...props }: ComponentProps<"div">) => (
   <div
-    className={cn("px-6 py-5 border-t border-[#1C3A32] flex gap-3 justify-end", className)}
+    className={cn("px-6 py-5 border-t border-[#24243E] flex gap-3 justify-end", className)}
     {...props}
   >
     {children}

@@ -22,7 +22,7 @@ export default function Dashboard() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#050A09] text-white font-sans antialiased">
       {/* WebGL Background - Shader Ground */}
-      <ShaderGround intensity={0.6} speed={0.8} colorA="#050A09" colorB="#0A1F16" reduced={reduced} />
+      <ShaderGround intensity={0.6} speed={0.8} colorA="#050A09" colorB="#1A0D2E" reduced={reduced} />
 
       {/* WebGL Particle Field Overlay */}
       <ParticleField count={800} speed={0.5} size={1.0} reduced={reduced} />
@@ -32,7 +32,7 @@ export default function Dashboard() {
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            background: "radial-gradient(600px circle at var(--x) var(--y), rgba(31,209,165,.04), transparent 45%)",
+            background: "radial-gradient(600px circle at var(--x) var(--y), rgba(99,102,255,.04), transparent 45%)",
           }}
         />
       )}
@@ -59,8 +59,8 @@ export default function Dashboard() {
         <aside className="lg-rise w-64 lg:w-72 border-r border-white/5 bg-[#050A09]/60 backdrop-blur-lg flex flex-col min-h-screen" style={{ animationDelay: "0ms" }}>
           <div className="p-6 border-b border-white/5">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#1FD1A5]/30 bg-[#1FD1A5]/10">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#1FD1A5] shadow-[0_0_18px_#1FD1A5]" />
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#6366F1]/30 bg-[#6366F1]/10">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#6366F1] shadow-[0_0_18px_#6366F1]" />
               </div>
               <span className="font-semibold tracking-tight text-lg">Auth System</span>
             </div>
@@ -69,10 +69,10 @@ export default function Dashboard() {
           <nav className="flex-1 p-4 space-y-1" aria-label="Dashboard navigation">
             <Link
               to="/dashboard"
-              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
               style={{ animationDelay: "100ms" }}
             >
-              <svg className="h-5 w-5 shrink-0 text-[#1FD1A5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <svg className="h-5 w-5 shrink-0 text-[#6366F1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
@@ -82,7 +82,7 @@ export default function Dashboard() {
             {hasRole("admin") && (
               <Link
                 to="/admin"
-                className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
                 style={{ animationDelay: "140ms" }}
               >
                 <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -97,7 +97,7 @@ export default function Dashboard() {
             {hasRole("admin", "moderator") && (
               <Link
                 to="/moderation"
-                className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
                 style={{ animationDelay: "180ms" }}
               >
                 <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -109,7 +109,7 @@ export default function Dashboard() {
 
             <Link
               to="/mfa-setup"
-              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
               style={{ animationDelay: "200ms" }}
             >
               <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -120,7 +120,7 @@ export default function Dashboard() {
 
             <Link
               to="/sessions"
-              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
               style={{ animationDelay: "220ms" }}
             >
               <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -163,8 +163,8 @@ export default function Dashboard() {
                     <p className="text-sm font-medium text-white">{user?.name}</p>
                     <p className="text-xs text-[#8FA39D] capitalize">{user?.role}</p>
                   </div>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#1FD1A5]/30 bg-[#1FD1A5]/10 shrink-0">
-                    <span className="text-sm font-semibold text-[#1FD1A5]">{initials}</span>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#6366F1]/30 bg-[#6366F1]/10 shrink-0">
+                    <span className="text-sm font-semibold text-[#6366F1]">{initials}</span>
                   </div>
                 </GlassCard>
               </div>
@@ -190,7 +190,7 @@ export default function Dashboard() {
                     <div className="mt-1 flex items-center gap-2">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
                         user?.role === "admin"
-                          ? "bg-[#1FD1A5]/20 text-[#1FD1A5]"
+                          ? "bg-[#6366F1]/20 text-[#6366F1]"
                           : user?.role === "moderator"
                           ? "bg-[#FFB300]/20 text-[#FFB300]"
                           : "bg-white/10 text-[#8FA39D]"
@@ -203,13 +203,13 @@ export default function Dashboard() {
                   <div className="p-4 rounded-xl border border-white/5 bg-white/[0.02]">
                     <p className="text-xs font-medium tracking-wider uppercase text-[#8FA39D]">Email Verified</p>
                     <div className="mt-1 flex items-center justify-between">
-                      <span className={`text-sm ${user?.isVerified ? "text-[#7CF2D4]" : "text-[#F87171]"}`}>
+                      <span className={`text-sm ${user?.isVerified ? "text-[#A5B4FC]" : "text-[#F87171]"}`}>
                         {user?.isVerified ? "Yes, verified" : "Not verified"}
                       </span>
                       {!user?.isVerified && (
                         <Link
                           to="/verify-email"
-                          className="text-xs font-medium text-[#1FD1A5] hover:text-[#4FE8C2] transition-colors"
+                          className="text-xs font-medium text-[#6366F1] hover:text-[#8B5CF6] transition-colors"
                         >
                           Verify
                         </Link>
@@ -229,7 +229,7 @@ export default function Dashboard() {
                 <div className="flex flex-wrap gap-3">
                   <Link
                     to="/dashboard"
-                    className="group relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden rounded-xl bg-white/[0.03] px-4 text-sm font-medium text-white transition-all duration-200 hover:bg-white/[0.05] hover:border hover:border-white/10 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                    className="group relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden rounded-xl bg-white/[0.03] px-4 text-sm font-medium text-white transition-all duration-200 hover:bg-white/[0.05] hover:border hover:border-white/10 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
                   >
                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -239,7 +239,7 @@ export default function Dashboard() {
                   </Link>
                   <Link
                     to="/settings"
-                    className="group relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden rounded-xl bg-white/[0.03] px-4 text-sm font-medium text-white transition-all duration-200 hover:bg-white/[0.05] hover:border hover:border-white/10 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                    className="group relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden rounded-xl bg-white/[0.03] px-4 text-sm font-medium text-white transition-all duration-200 hover:bg-white/[0.05] hover:border hover:border-white/10 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
                   >
                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <circle cx="12" cy="12" r="3" />
@@ -270,7 +270,7 @@ export default function Dashboard() {
                     <p className="text-xs font-medium tracking-wider uppercase text-[#8FA39D]">Active Sessions</p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums text-white">—</p>
                   </div>
-                  <div className="h-2 w-2 rounded-full bg-[#1FD1A5] animate-pulse" aria-hidden="true" />
+                  <div className="h-2 w-2 rounded-full bg-[#6366F1] animate-pulse" aria-hidden="true" />
                 </div>
               </GlassCard>
               <GlassCard variant="bordered" blur="md" className="p-4">
@@ -279,7 +279,7 @@ export default function Dashboard() {
                     <p className="text-xs font-medium tracking-wider uppercase text-[#8FA39D]">Tokens Rotated / min</p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums text-white">—</p>
                   </div>
-                  <div className="h-2 w-2 rounded-full bg-[#1FD1A5] animate-pulse" aria-hidden="true" />
+                  <div className="h-2 w-2 rounded-full bg-[#6366F1] animate-pulse" aria-hidden="true" />
                 </div>
               </GlassCard>
               <GlassCard variant="bordered" blur="md" className="p-4">
@@ -288,7 +288,7 @@ export default function Dashboard() {
                     <p className="text-xs font-medium tracking-wider uppercase text-[#8FA39D]">OAuth Success Rate</p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums text-white">—</p>
                   </div>
-                  <div className="h-2 w-2 rounded-full bg-[#1FD1A5] animate-pulse" aria-hidden="true" />
+                  <div className="h-2 w-2 rounded-full bg-[#6366F1] animate-pulse" aria-hidden="true" />
                 </div>
               </GlassCard>
               <GlassCard variant="bordered" blur="md" className="p-4">

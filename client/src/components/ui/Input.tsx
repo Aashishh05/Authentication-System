@@ -9,28 +9,28 @@ const inputBaseClasses = `
   rounded-lg
   border
   transition-all duration-200
-  placeholder:text-gray-400
+  placeholder:text-[#94A3B8]
   focus:outline-none
   disabled:cursor-not-allowed disabled:opacity-50
-  bg-[#0E1614]
+  bg-[#0F0F1A]
 `;
 
 const inputVariants = {
   default: `
-    border-[#1C3A32]
-    text-[#F2F7F5]
-    hover:bg-[#0F2A24]
-    focus:border-[#1FD1A5] focus:ring-[#1FD1A5]/20
+    border-[#374151]
+    text-[#F8FAFC]
+    hover:bg-[#1F2937]
+    focus:border-[#6366F1] focus:ring-[#6366F1]/20
   `,
   error: `
     border-[#EF4444]
-    text-[#F2F7F5]
+    text-[#F8FAFC]
     focus:border-[#EF4444] focus:ring-[#EF4444]/20
   `,
   success: `
-    border-[#1FD1A5]
-    text-[#F2F7F5]
-    focus:border-[#1FD1A5] focus:ring-[#1FD1A5]/20
+    border-[#6366F1]
+    text-[#F8FAFC]
+    focus:border-[#6366F1] focus:ring-[#6366F1]/20
   `,
 };
 

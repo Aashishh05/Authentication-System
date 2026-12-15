@@ -11,7 +11,7 @@ const inputBase =
 const inputOk = "border-white/10 focus:border-[#1FD1A5]/60 focus:ring-[#1FD1A5]/10";
 const inputBad = "border-[#EF4444]/60 focus:border-[#EF4444] focus:ring-[#EF4444]/10";
 const labelBase =
-  "pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#8FA39D] transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#1FD1A5]";
+  "pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#A78BFA] transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#1FD1A5]";
 
 function Shimmer() {
   return (
@@ -91,11 +91,11 @@ export default function ResetPassword() {
     <div
       ref={rootRef}
       onMouseMove={handleMouseMove}
-      className="relative min-h-screen overflow-hidden bg-[#050A09] text-white font-sans antialiased"
+      className="relative min-h-screen overflow-hidden bg-[#0D061A] text-white font-sans antialiased"
       style={{ "--x": "50%", "--y": "50%" } as React.CSSProperties}
     >
       {/* WebGL Background - Shader Ground */}
-      <ShaderGround intensity={1.0} speed={1.0} colorA="#050A09" colorB="#0A1F16" reduced={reduced} />
+      <ShaderGround intensity={1.0} speed={1.0} colorA="#0D061A" colorB="#1A0D2E" reduced={reduced} />
 
       {/* WebGL Particle Field Overlay */}
       <ParticleField count={1500} speed={0.8} size={1.2} reduced={reduced} />
@@ -131,7 +131,7 @@ export default function ResetPassword() {
               <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.03em] text-white">
                 Set new password
               </h1>
-              <p className="mt-1.5 text-[15px] text-[#8FA39D]">Enter your new password below. It must be at least 8 characters.</p>
+              <p className="mt-1.5 text-[15px] text-[#A78BFA]">Enter your new password below. It must be at least 8 characters.</p>
             </GlassCardHeader>
 
             <GlassCardContent className="px-6 py-5">
@@ -173,7 +173,7 @@ export default function ResetPassword() {
                       onClick={() => setShowPassword((prev) => !prev)}
                       disabled={loading}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8FA39D] transition-colors hover:text-[#1FD1A5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#A78BFA] transition-colors hover:text-[#1FD1A5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50"
                     >
                       {showPassword ? (
                         <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -219,7 +219,7 @@ export default function ResetPassword() {
                       onClick={() => setShowPassword((prev) => !prev)}
                       disabled={loading}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8FA39D] transition-colors hover:text-[#1FD1A5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#A78BFA] transition-colors hover:text-[#1FD1A5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50"
                     >
                       {showPassword ? (
                         <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -245,7 +245,7 @@ export default function ResetPassword() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                    className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#A78BFA] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
                   >
                     <Shimmer />
                     {loading ? (
@@ -268,11 +268,11 @@ export default function ResetPassword() {
             </GlassCardContent>
 
             <GlassCardFooter className="px-6 py-4">
-              <p className="lg-rise text-center text-sm text-[#8FA39D]" style={{ animationDelay: "340ms" }}>
+              <p className="lg-rise text-center text-sm text-[#A78BFA]" style={{ animationDelay: "340ms" }}>
                 Remember your password?{" "}
                 <Link
                   to="/login"
-                  className="font-medium text-[#1FD1A5] transition-colors hover:text-[#4FE8C2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09] rounded"
+                  className="font-medium text-[#1FD1A5] transition-colors hover:text-[#4FE8C2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A] rounded"
                 >
                   Sign in
                 </Link>

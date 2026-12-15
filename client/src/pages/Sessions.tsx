@@ -84,9 +84,9 @@ export default function Sessions() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#050A09] text-white font-sans antialiased">
+    <div className="relative min-h-screen overflow-hidden bg-[#0D061A] text-white font-sans antialiased">
       {/* WebGL Background - Shader Ground */}
-      <ShaderGround intensity={0.6} speed={0.8} colorA="#050A09" colorB="#0A1F16" reduced={reduced} />
+      <ShaderGround intensity={0.6} speed={0.8} colorA="#0D061A" colorB="#1A0D2E" reduced={reduced} />
 
       {/* WebGL Particle Field Overlay */}
       <ParticleField count={800} speed={0.5} size={1.0} reduced={reduced} />
@@ -120,7 +120,7 @@ export default function Sessions() {
         document.documentElement.style.setProperty('--y', `${e.clientY}px`);
       }}>
         {/* Sidebar */}
-        <aside className="lg-rise w-64 lg:w-72 border-r border-white/5 bg-[#050A09]/60 backdrop-blur-lg flex flex-col min-h-screen" style={{ animationDelay: '0ms' }}>
+        <aside className="lg-rise w-64 lg:w-72 border-r border-white/5 bg-[#0D061A]/60 backdrop-blur-lg flex flex-col min-h-screen" style={{ animationDelay: '0ms' }}>
           <div className="p-6 border-b border-white/5">
             <div className="flex items-center gap-3">
               <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#1FD1A5]/30 bg-[#1FD1A5]/10">
@@ -133,7 +133,7 @@ export default function Sessions() {
           <nav className="flex-1 p-4 space-y-1" aria-label="Dashboard navigation">
             <Link
               to="/dashboard"
-              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#A78BFA] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
               style={{ animationDelay: '100ms' }}
             >
               <svg className="h-5 w-5 shrink-0 text-[#1FD1A5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -146,7 +146,7 @@ export default function Sessions() {
             {user?.role === 'admin' && (
               <Link
                 to="/admin"
-                className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#A78BFA] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
                 style={{ animationDelay: '140ms' }}
               >
                 <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -161,7 +161,7 @@ export default function Sessions() {
             {hasRole("admin", "moderator") && (
               <Link
                 to="/moderation"
-                className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#A78BFA] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
                 style={{ animationDelay: '180ms' }}
               >
                 <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -173,7 +173,7 @@ export default function Sessions() {
 
             <Link
               to="/mfa-setup"
-              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#A78BFA] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
               style={{ animationDelay: '200ms' }}
             >
               <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -184,7 +184,7 @@ export default function Sessions() {
 
             <Link
               to="/sessions"
-              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-white bg-white/[0.05] border border-white/10 transition-colors hover:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              className="lg-rise flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-white bg-white/[0.05] border border-white/10 transition-colors hover:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
               style={{ animationDelay: '220ms' }}
             >
               <svg className="h-5 w-5 shrink-0 text-[#1FD1A5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -198,7 +198,7 @@ export default function Sessions() {
           <div className="p-4 border-t border-white/5">
             <button
               onClick={handleLogout}
-              className="lg-rise w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#8FA39D] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+              className="lg-rise w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#A78BFA] transition-colors hover:text-white hover:bg-white/[0.03] hover:border hover:border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
               style={{ animationDelay: '240ms' }}
             >
               <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -214,11 +214,11 @@ export default function Sessions() {
         {/* Main Content */}
         <main className="flex-1 min-h-screen flex flex-col overflow-auto">
           {/* Header */}
-          <header className="lg-rise sticky top-0 z-20 border-b border-white/5 bg-[#050A09]/60 backdrop-blur-lg" style={{ animationDelay: '100ms' }}>
+          <header className="lg-rise sticky top-0 z-20 border-b border-white/5 bg-[#0D061A]/60 backdrop-blur-lg" style={{ animationDelay: '100ms' }}>
             <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
               <div>
                 <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.03em] text-white">Active Sessions</h1>
-                <p className="mt-1 text-sm text-[#8FA39D]">Manage your logged-in devices</p>
+                <p className="mt-1 text-sm text-[#A78BFA]">Manage your logged-in devices</p>
               </div>
 
               <div className="flex items-center gap-3">
@@ -238,7 +238,7 @@ export default function Sessions() {
                 <button
                   onClick={handleRevokeAllOtherSessions}
                   disabled={revokingAll || sessions.length <= 1}
-                  className="text-sm font-medium text-[#8FA39D] transition-colors hover:text-[#F87171] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="text-sm font-medium text-[#A78BFA] transition-colors hover:text-[#F87171] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {revokingAll ? 'Revoking...' : 'Revoke All Other Sessions'}
                 </button>
@@ -266,7 +266,7 @@ export default function Sessions() {
                     </svg>
                   </div>
                 ) : sessions.length === 0 ? (
-                  <div className="text-center py-12 text-[#8FA39D]">
+                  <div className="text-center py-12 text-[#A78BFA]">
                     <svg className="mx-auto h-12 w-12 text-white/10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                       <rect x="2" y="3" width="20" height="14" rx="2" />
                       <path d="M8 21h8M12 17v4" />
@@ -278,11 +278,11 @@ export default function Sessions() {
                     <table className="w-full text-sm" role="table">
                       <thead>
                         <tr className="border-b border-white/5">
-                          <th className="text-left px-4 py-3 font-medium text-[#8FA39D] uppercase tracking-wider text-xs">Device</th>
-                          <th className="text-left px-4 py-3 font-medium text-[#8FA39D] uppercase tracking-wider text-xs">IP Address</th>
-                          <th className="text-left px-4 py-3 font-medium text-[#8FA39D] uppercase tracking-wider text-xs">Last Active</th>
-                          <th className="text-left px-4 py-3 font-medium text-[#8FA39D] uppercase tracking-wider text-xs">Status</th>
-                          <th className="text-right px-4 py-3 font-medium text-[#8FA39D] uppercase tracking-wider text-xs">Actions</th>
+                          <th className="text-left px-4 py-3 font-medium text-[#A78BFA] uppercase tracking-wider text-xs">Device</th>
+                          <th className="text-left px-4 py-3 font-medium text-[#A78BFA] uppercase tracking-wider text-xs">IP Address</th>
+                          <th className="text-left px-4 py-3 font-medium text-[#A78BFA] uppercase tracking-wider text-xs">Last Active</th>
+                          <th className="text-left px-4 py-3 font-medium text-[#A78BFA] uppercase tracking-wider text-xs">Status</th>
+                          <th className="text-right px-4 py-3 font-medium text-[#A78BFA] uppercase tracking-wider text-xs">Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -291,14 +291,14 @@ export default function Sessions() {
                             <td className="px-4 py-4">
                               <div className="flex items-center gap-3">
                                 <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] shrink-0">
-                                  <svg className="h-5 w-5 text-[#8FA39D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                                  <svg className="h-5 w-5 text-[#A78BFA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                                     <rect x="2" y="3" width="20" height="14" rx="2" />
                                     <path d="M8 21h8M12 17v4" />
                                   </svg>
                                 </div>
                                 <div>
                                   <p className="font-medium text-white">{getDeviceName(session.userAgent)}</p>
-                                  <p className="text-xs text-[#8FA39D] truncate max-w-[200px]">{session.userAgent}</p>
+                                  <p className="text-xs text-[#A78BFA] truncate max-w-[200px]">{session.userAgent}</p>
                                 </div>
                               </div>
                             </td>
@@ -318,7 +318,7 @@ export default function Sessions() {
                                   Current Session
                                 </span>
                               ) : (
-                                <span className="text-xs text-[#8FA39D]">Previous Session</span>
+                                <span className="text-xs text-[#A78BFA]">Previous Session</span>
                               )}
                             </td>
                             <td className="px-4 py-4 text-right">
@@ -356,7 +356,7 @@ export default function Sessions() {
               </GlassCardContent>
 
               <GlassCardFooter className="px-6 py-4 border-t border-white/5">
-                <p className="text-sm text-[#8FA39D]">
+                <p className="text-sm text-[#A78BFA]">
                   {sessions.length} session{sessions.length !== 1 ? 's' : ''} total •{' '}
                   <span className="text-white font-medium">{sessions.filter(s => s.current).length}</span> current
                 </p>

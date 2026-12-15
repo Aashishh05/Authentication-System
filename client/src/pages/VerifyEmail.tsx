@@ -57,11 +57,11 @@ export default function VerifyEmail() {
     <div
       ref={rootRef}
       onMouseMove={handleMouseMove}
-      className="relative min-h-screen overflow-hidden bg-[#050A09] text-white font-sans antialiased"
+      className="relative min-h-screen overflow-hidden bg-[#0D061A] text-white font-sans antialiased"
       style={{ "--x": "50%", "--y": "50%" } as React.CSSProperties}
     >
       {/* WebGL Background - Shader Ground */}
-      <ShaderGround intensity={1.0} speed={1.0} colorA="#050A09" colorB="#0A1F16" reduced={reduced} />
+      <ShaderGround intensity={1.0} speed={1.0} colorA="#0D061A" colorB="#1A0D2E" reduced={reduced} />
 
       {/* WebGL Particle Field Overlay */}
       <ParticleField count={1500} speed={0.8} size={1.2} reduced={reduced} />
@@ -99,7 +99,7 @@ export default function VerifyEmail() {
                 {status === "success" && "Email verified"}
                 {status === "error" && "Verification failed"}
               </h1>
-              <p className="mt-1.5 text-[15px] text-[#8FA39D] text-center">
+              <p className="mt-1.5 text-[15px] text-[#A78BFA] text-center">
                 {status === "loading" && "Please wait while we verify your email address"}
                 {status === "success" && "Your email has been successfully verified. You can now sign in to your account."}
                 {status === "error" && "This link is invalid or has expired. Please request a new verification link."}
@@ -150,7 +150,7 @@ export default function VerifyEmail() {
                   <Link to="/login">
                     <button
                       type="button"
-                      className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                      className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#A78BFA] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
                     >
                       <Shimmer />
                       Sign in to your account
@@ -164,7 +164,7 @@ export default function VerifyEmail() {
                     type="button"
                     onClick={handleResend}
                     disabled={resendLoading}
-                    className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                    className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#A78BFA] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
                   >
                     <Shimmer />
                     {resendLoading ? (
@@ -186,10 +186,10 @@ export default function VerifyEmail() {
               </div>
 
               {(status === "success" || status === "error") && (
-                <p className="lg-rise mt-6 text-center text-sm text-[#8FA39D]" style={{ animationDelay: "260ms" }}>
+                <p className="lg-rise mt-6 text-center text-sm text-[#A78BFA]" style={{ animationDelay: "260ms" }}>
                   <Link
                     to="/login"
-                    className="font-medium text-[#1FD1A5] transition-colors hover:text-[#4FE8C2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09] rounded"
+                    className="font-medium text-[#1FD1A5] transition-colors hover:text-[#4FE8C2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A] rounded"
                   >
                     Back to sign in
                   </Link>

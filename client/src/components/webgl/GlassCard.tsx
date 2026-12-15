@@ -9,25 +9,25 @@ interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const variantStyles: Record<NonNullable<GlassCardProps['variant']>, CSSProperties> = {
   default: {
-    background: 'rgba(10, 31, 22, 0.4)',
-    borderColor: 'rgba(31, 209, 165, 0.15)',
+    background: 'rgba(255, 255, 255, 0.06)',
+    borderColor: 'rgba(255, 255, 255, 0.12)',
   },
   elevated: {
-    background: 'rgba(10, 31, 22, 0.6)',
-    borderColor: 'rgba(31, 209, 165, 0.25)',
+    background: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(255, 255, 255, 0.20)',
     boxShadow: `
       0 4px 24px rgba(0, 0, 0, 0.4),
-      0 0 0 1px rgba(31, 209, 165, 0.1),
+      0 0 0 1px rgba(255, 255, 255, 0.1),
       inset 0 1px 0 rgba(255, 255, 255, 0.05)
     `,
   },
   subtle: {
-    background: 'rgba(10, 31, 22, 0.25)',
-    borderColor: 'rgba(31, 209, 165, 0.08)',
+    background: 'rgba(255, 255, 255, 0.03)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   bordered: {
-    background: 'rgba(10, 31, 22, 0.35)',
-    borderColor: 'rgba(31, 209, 165, 0.3)',
+    background: 'rgba(255, 255, 255, 0.05)',
+    borderColor: 'rgba(255, 255, 255, 0.15)',
     boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.03)',
   },
 };
@@ -54,10 +54,14 @@ export const GlassCard = forwardRef<HTMLDivElement, GlassCardProps>(
     ref
   ) => {
     const baseStyle: CSSProperties = {
-      borderRadius: '12px',
+      borderRadius: 'var(--r-card, 24px)',
       borderWidth: border ? '1px' : '0',
       borderStyle: 'solid',
       overflow: 'hidden',
+      backdropFilter: 'var(--util-glass-blur, blur(16px))',
+      WebkitBackdropFilter: 'var(--util-glass-blur, blur(16px))',
+      background: 'var(--glass-bg)',
+      borderColor: 'var(--glass-border)',
       ...variantStyles[variant],
       ...blurStyles[blur],
       ...style,

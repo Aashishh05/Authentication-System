@@ -15,7 +15,7 @@ const Spinner = ({ className, size = "md", ...props }: SpinnerProps) => {
   return (
     <div
       className={cn(
-        "animate-spin rounded-full border-transparent border-t-[#1FD1A5]",
+        "animate-spin rounded-full border-transparent border-t-[#6366F1]",
         sizeClasses[size],
         className
       )}

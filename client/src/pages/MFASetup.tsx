@@ -227,14 +227,14 @@ export default function MFASetup() {
 
   if (!status) {
     return (
-      <div className="relative min-h-screen overflow-hidden bg-[#050A09] text-white font-sans antialiased">
-        <ShaderGround intensity={0.4} speed={1.0} colorA="#050A09" colorB="#0A1F16" reduced={reduced} />
+      <div className="relative min-h-screen overflow-hidden bg-[#0D061A] text-white font-sans antialiased">
+        <ShaderGround intensity={0.4} speed={1.0} colorA="#0D061A" colorB="#1A0D2E" reduced={reduced} />
         <ParticleField count={400} speed={0.8} size={1.2} reduced={reduced} />
         {!reduced && (
           <div
             className="pointer-events-none absolute inset-0"
             style={{
-              background: `radial-gradient(600px circle at ${mousePos.x} ${mousePos.y}, rgba(31,209,165,.08), transparent 45%)`,
+              background: `radial-gradient(600px circle at ${mousePos.x} ${mousePos.y}, rgba(139,92,246,.08), transparent 45%)`,
             }}
           />
         )}
@@ -242,8 +242,8 @@ export default function MFASetup() {
           backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`,
         }} />
         <main className="relative z-10 min-h-screen flex items-center justify-center px-4 py-12">
-          <div className="lg-rise animate-fade-in flex items-center justify-center gap-3 text-[#8FA39D]">
-            <span className="spinner text-[#1FD1A5]" style={{ width: "24px", height: "24px" }} />
+          <div className="lg-rise animate-fade-in flex items-center justify-center gap-3 text-[#A78BFA]">
+            <span className="spinner text-[#6366F1]" style={{ width: "24px", height: "24px" }} />
             <span>Loading MFA status...</span>
           </div>
         </main>
@@ -259,12 +259,12 @@ export default function MFASetup() {
     <div
       ref={rootRef}
       onMouseMove={handleMouseMove}
-      className="relative min-h-screen overflow-hidden bg-[#050A09] text-white font-sans antialiased"
+      className="relative min-h-screen overflow-hidden bg-[#0D061A] text-white font-sans antialiased"
       style={{ "--x": mousePos.x, "--y": mousePos.y } as React.CSSProperties}
       data-keyboard-nav={keyboardNavigation ? "true" : "false"}
     >
       {/* WebGL Background - Shader Ground */}
-      <ShaderGround intensity={0.4} speed={1.0} colorA="#050A09" colorB="#0A1F16" reduced={reduced} />
+      <ShaderGround intensity={0.4} speed={1.0} colorA="#0D061A" colorB="#1A0D2E" reduced={reduced} />
 
       {/* WebGL Particle Field Overlay */}
       <ParticleField count={400} speed={0.8} size={1.2} reduced={reduced} />
@@ -274,7 +274,7 @@ export default function MFASetup() {
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            background: "radial-gradient(600px circle at var(--x) var(--y), rgba(31,209,165,.08), transparent 45%)",
+            background: "radial-gradient(600px circle at var(--x) var(--y), rgba(139,92,246,.08), transparent 45%)",
           }}
         />
       )}
@@ -297,7 +297,7 @@ export default function MFASetup() {
           *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
         }
         /* Focus-visible polyfill for keyboard navigation */
-        [data-keyboard-nav="true"] *:focus { outline: 2px solid #1FD1A5; outline-offset: 2px; }
+        [data-keyboard-nav="true"] *:focus { outline: 2px solid #6366F1; outline-offset: 2px; }
         [data-keyboard-nav="true"] *:focus:not(:focus-visible) { outline: none; }
       `}</style>
 
@@ -306,7 +306,7 @@ export default function MFASetup() {
           {/* Header */}
           <div className="lg-rise mb-10 text-center">
             <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.03em] text-white">Two-Factor Authentication</h1>
-            <p className="mt-2 text-[15px] text-[#8FA39D]">Add an extra layer of security to your account</p>
+            <p className="mt-2 text-[15px] text-[#A78BFA]">Add an extra layer of security to your account</p>
           </div>
 
           {/* Alert messages */}
@@ -316,7 +316,7 @@ export default function MFASetup() {
               className={`lg-rise mb-6 p-4 rounded-xl border ${
                 error
                   ? "border-[#EF4444]/30 bg-[#EF4444]/10 text-[#FCA5A5]"
-                  : "border-[#1FD1A5]/30 bg-[#1FD1A5]/10 text-[#A7F3DF]"
+                  : "border-[#6366F1]/30 bg-[#6366F1]/10 text-[#E0E7FF]"
               }`}
             >
               {error || success}
@@ -327,13 +327,13 @@ export default function MFASetup() {
           {!status.mfaEnabled && step === "status" && (
             <GlassCard variant="elevated" blur="lg" className="lg-rise">
               <GlassCardHeader className="px-6 py-5 border-b border-white/5">
-                <div className="w-16 h-16 mx-auto mb-4 bg-[#1FD1A5]/10 rounded-2xl flex items-center justify-center">
-                  <svg className="w-8 h-8 text-[#1FD1A5]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <div className="w-16 h-16 mx-auto mb-4 bg-[#6366F1]/10 rounded-2xl flex items-center justify-center">
+                  <svg className="w-8 h-8 text-[#6366F1]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                 </div>
                 <h2 className="text-[22px] font-semibold leading-snug tracking-[-0.02em] text-white text-center">Enable 2FA</h2>
-                <p className="mt-2 text-[15px] text-[#8FA39D] text-center max-w-md mx-auto">
+                <p className="mt-2 text-[15px] text-[#A78BFA] text-center max-w-md mx-auto">
                   Protect your account with two-factor authentication. You&apos;ll need your authenticator app (Google Authenticator, Authy, 1Password, etc.) to generate codes when signing in.
                 </p>
               </GlassCardHeader>
@@ -362,7 +362,7 @@ export default function MFASetup() {
             <GlassCard variant="elevated" blur="lg" className="lg-rise">
               <GlassCardHeader className="px-6 py-5 border-b border-white/5">
                 <h2 className="text-[22px] font-semibold leading-snug tracking-[-0.02em] text-white text-center">Scan QR Code</h2>
-                <p className="mt-2 text-[15px] text-[#8FA39D] text-center">
+                <p className="mt-2 text-[15px] text-[#A78BFA] text-center">
                   Open your authenticator app and scan this QR code, or enter the secret manually
                 </p>
               </GlassCardHeader>
@@ -375,21 +375,21 @@ export default function MFASetup() {
                       size={200}
                       level="M"
                       marginSize={2}
-                      bgColor="#050A09"
-                      fgColor="#1FD1A5"
+                      bgColor="#0D061A"
+                      fgColor="#8B5CF6"
                     />
                   </div>
                 </div>
 
                 {/* Secret Key */}
                 <div className="lg-rise stagger-2">
-                  <label className="block text-sm font-medium text-[#8FA39D] mb-2">Secret Key (manual entry)</label>
+                  <label className="block text-sm font-medium text-[#A78BFA] mb-2">Secret Key (manual entry)</label>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={setupData.secret}
                       readOnly
-                      className="flex-1 form-input form-input-placeholder text-sm font-mono bg-white/5 border-white/10 text-white placeholder-[#8FA39D] focus:border-[#1FD1A5]/60 focus:ring-[#1FD1A5]/10"
+                      className="flex-1 form-input form-input-placeholder text-sm font-mono bg-white/5 border-white/10 text-white placeholder-[#A78BFA] focus:border-[#6366F1]/60 focus:ring-[#6366F1]/10"
                       aria-label="TOTP secret key"
                     />
                     <button
@@ -406,11 +406,11 @@ export default function MFASetup() {
                 <div className="border-t border-white/5 pt-6 lg-rise stagger-3">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-medium text-white">Backup Codes</h3>
-                    <span className="badge badge-primary" style={{ background: "rgba(31, 209, 165, 0.15)", color: "#A7F3DF", border: "1px solid rgba(31, 209, 165, 0.3)" }}>
+                    <span className="badge badge-primary" style={{ background: "rgba(139, 92, 246, 0.15)", color: "#E0E7FF", border: "1px solid rgba(139, 92, 246, 0.3)" }}>
                       {setupData.backupCodes.length} codes
                     </span>
                   </div>
-                  <p className="text-[15px] text-[#8FA39D] mb-4">
+                  <p className="text-[15px] text-[#A78BFA] mb-4">
                     Save these codes in a safe place. Each code can be used once if you lose access to your authenticator app.
                   </p>
                   <div className="grid grid-cols-2 gap-2 max-w-md" role="list" aria-label="Backup codes">
@@ -424,7 +424,7 @@ export default function MFASetup() {
                         <button
                           type="button"
                           onClick={() => copyToClipboard(backupCode, `Code ${index + 1} copied!`)}
-                          className="text-sm text-[#1FD1A5] hover:text-[#4FE8C2] opacity-0 group-hover:opacity-100 transition-opacity font-medium"
+                          className="text-sm text-[#6366F1] hover:text-[#8B5CF6] opacity-0 group-hover:opacity-100 transition-opacity font-medium"
                           aria-label={`Copy backup code ${index + 1}`}
                         >
                           Copy
@@ -460,7 +460,7 @@ export default function MFASetup() {
             <GlassCard variant="elevated" blur="lg" className="lg-rise">
               <GlassCardHeader className="px-6 py-5 border-b border-white/5">
                 <h2 className="text-[22px] font-semibold leading-snug tracking-[-0.02em] text-white text-center">Enter Verification Code</h2>
-                <p className="mt-2 text-[15px] text-[#8FA39D] text-center">
+                <p className="mt-2 text-[15px] text-[#A78BFA] text-center">
                   Enter the 6-digit code from your authenticator app
                 </p>
               </GlassCardHeader>
@@ -482,7 +482,7 @@ export default function MFASetup() {
                       totpError
                         ? "border-[#EF4444]/60 focus:border-[#EF4444] focus:ring-[#EF4444]/10"
                         : totp
-                        ? "border-[#1FD1A5]/60 focus:border-[#1FD1A5]/60 focus:ring-[#1FD1A5]/10"
+                        ? "border-[#6366F1]/60 focus:border-[#6366F1]/60 focus:ring-[#6366F1]/10"
                         : "border-white/10 focus:border-[#1FD1A5]/60 focus:ring-[#1FD1A5]/10"
                     }`}
                     placeholder=" "
@@ -491,7 +491,7 @@ export default function MFASetup() {
                     aria-describedby={totpError ? "totp-error" : undefined}
                     disabled={loading}
                   />
-                  <label className="pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#8FA39D] transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-placeholder-shown:tracking-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#1FD1A5] peer-[&:not(:placeholder-shown)]:top-2 peer-[&:not(:placeholder-shown)]:text-[11px] peer-[&:not(:placeholder-shown)]:font-medium peer-[&:not(:placeholder-shown)]:text-[#1FD1A5]">
+                  <label className="pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#A78BFA] transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-placeholder-shown:tracking-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#6366F1] peer-[&:not(:placeholder-shown)]:top-2 peer-[&:not(:placeholder-shown)]:text-[11px] peer-[&:not(:placeholder-shown)]:font-medium peer-[&:not(:placeholder-shown)]:text-[#6366F1]">
                     Verification Code
                   </label>
                   {totpError && (
@@ -504,8 +504,8 @@ export default function MFASetup() {
 
                 {/* Secret reminder */}
                 <div className="lg-rise stagger-2 p-3 rounded-xl bg-white/5 border border-white/10">
-                  <p className="text-sm text-[#8FA39D]">
-                    Need the secret key? <span className="text-[#1FD1A5] font-medium cursor-pointer hover:text-[#4FE8C2] transition-colors" onClick={() => copyToClipboard(setupData.secret, "Secret copied!")}>Copy it here</span>
+                  <p className="text-sm text-[#A78BFA]">
+                    Need the secret key? <span className="text-[#6366F1] font-medium cursor-pointer hover:text-[#8B5CF6] transition-colors" onClick={() => copyToClipboard(setupData.secret, "Secret copied!")}>Copy it here</span>
                   </p>
                 </div>
 
@@ -534,26 +534,26 @@ export default function MFASetup() {
           {step === "success" && (
             <GlassCard variant="elevated" blur="lg" className="lg-rise">
               <GlassCardHeader className="px-6 py-5 border-b border-white/5">
-                <div className="w-16 h-16 mx-auto mb-4 bg-[#1FD1A5]/10 rounded-2xl flex items-center justify-center lg-pop">
-                  <svg className="w-8 h-8 text-[#1FD1A5]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <div className="w-16 h-16 mx-auto mb-4 bg-[#6366F1]/10 rounded-2xl flex items-center justify-center lg-pop">
+                  <svg className="w-8 h-8 text-[#6366F1]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <h2 className="text-[22px] font-semibold leading-snug tracking-[-0.02em] text-white text-center">2FA Enabled</h2>
-                <p className="mt-2 text-[15px] text-[#8FA39D] text-center">
+                <p className="mt-2 text-[15px] text-[#A78BFA] text-center">
                   Your account is now protected with two-factor authentication
                 </p>
               </GlassCardHeader>
               <GlassCardContent className="px-6 py-5 space-y-4">
-                <div className="lg-rise stagger-1 p-4 rounded-xl bg-[#1FD1A5]/10 border border-[#1FD1A5]/30">
-                  <p className="text-sm text-[#A7F3DF] text-center">MFA has been successfully enabled. Your backup codes are shown below.</p>
+                <div className="lg-rise stagger-1 p-4 rounded-xl bg-[#6366F1]/10 border border-[#6366F1]/30">
+                  <p className="text-sm text-[#E0E7FF] text-center">MFA has been successfully enabled. Your backup codes are shown below.</p>
                 </div>
 
                 {/* Backup codes download */}
                 {setupData && (
                   <div className="lg-rise stagger-2 space-y-4">
                     <h3 className="text-lg font-medium text-white">Backup Codes</h3>
-                    <p className="text-[15px] text-[#8FA39D]">
+                    <p className="text-[15px] text-[#A78BFA]">
                       Save these codes in a safe place. Each code can be used once if you lose access to your authenticator app.
                     </p>
                     <div className="grid grid-cols-2 gap-2" role="list" aria-label="Backup codes">
@@ -568,7 +568,7 @@ export default function MFASetup() {
                           <button
                             type="button"
                             onClick={() => copyToClipboard(backupCode, `Code ${index + 1} copied!`)}
-                            className="text-sm text-[#1FD1A5] hover:text-[#4FE8C2] opacity-0 group-hover:opacity-100 transition-opacity font-medium"
+                            className="text-sm text-[#6366F1] hover:text-[#8B5CF6] opacity-0 group-hover:opacity-100 transition-opacity font-medium"
                             aria-label={`Copy backup code ${index + 1}`}
                           >
                             Copy
@@ -605,14 +605,14 @@ export default function MFASetup() {
             <GlassCard variant="elevated" blur="lg" className="lg-rise">
               <GlassCardHeader className="px-6 py-5 border-b border-white/5">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 bg-[#1FD1A5]/10 rounded-2xl flex items-center justify-center">
-                    <svg className="w-5 h-5 text-[#1FD1A5]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <div className="w-10 h-10 bg-[#6366F1]/10 rounded-2xl flex items-center justify-center">
+                    <svg className="w-5 h-5 text-[#6366F1]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
                   <div>
                     <h2 className="text-[22px] font-semibold leading-snug tracking-[-0.02em] text-white">2FA Enabled</h2>
-                    <p className="text-[15px] text-[#8FA39D]">
+                    <p className="text-[15px] text-[#A78BFA]">
                       {status.backupCodesRemaining} backup code{status.backupCodesRemaining !== 1 ? "s" : ""} remaining
                     </p>
                   </div>
@@ -659,7 +659,7 @@ export default function MFASetup() {
             <GlassCard variant="elevated" blur="lg" className="lg-rise">
               <GlassCardHeader className="px-6 py-5 border-b border-white/5">
                 <h2 className="text-[22px] font-semibold leading-snug tracking-[-0.02em] text-white text-center">Disable 2FA</h2>
-                <p className="mt-2 text-[15px] text-[#8FA39D] text-center">
+                <p className="mt-2 text-[15px] text-[#A78BFA] text-center">
                   Enter your password and optionally a 2FA code to disable two-factor authentication
                 </p>
               </GlassCardHeader>
@@ -675,7 +675,7 @@ export default function MFASetup() {
                     className={`peer w-full rounded-xl border bg-white/5 px-4 pt-6 pb-2 text-[15px] text-white placeholder-transparent outline-none transition-all duration-200 focus:bg-white/8 focus:ring-4 disabled:opacity-60 ${
                       passwordError
                         ? "border-[#EF4444]/60 focus:border-[#EF4444] focus:ring-[#EF4444]/10"
-                        : "border-white/10 focus:border-[#1FD1A5]/60 focus:ring-[#1FD1A5]/10"
+                        : "border-white/10 focus:border-[#6366F1]/60 focus:ring-[#6366F1]/10"
                     }`}
                     placeholder=" "
                     aria-label="Password"
@@ -683,7 +683,7 @@ export default function MFASetup() {
                     aria-describedby={passwordError ? "password-error" : undefined}
                     disabled={loading}
                   />
-                  <label className="pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#8FA39D] transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-placeholder-shown:tracking-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#1FD1A5] peer-[&:not(:placeholder-shown)]:top-2 peer-[&:not(:placeholder-shown)]:text-[11px] peer-[&:not(:placeholder-shown)]:font-medium peer-[&:not(:placeholder-shown)]:text-[#1FD1A5]">
+                  <label className="pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#A78BFA] transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-placeholder-shown:tracking-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#6366F1] peer-[&:not(:placeholder-shown)]:top-2 peer-[&:not(:placeholder-shown)]:text-[11px] peer-[&:not(:placeholder-shown)]:font-medium peer-[&:not(:placeholder-shown)]:text-[#6366F1]">
                     Password
                   </label>
                   {passwordError && (
@@ -709,8 +709,8 @@ export default function MFASetup() {
                       disableCodeError
                         ? "border-[#EF4444]/60 focus:border-[#EF4444] focus:ring-[#EF4444]/10"
                         : disableCode
-                        ? "border-[#1FD1A5]/60 focus:border-[#1FD1A5]/60 focus:ring-[#1FD1A5]/10"
-                        : "border-white/10 focus:border-[#1FD1A5]/60 focus:ring-[#1FD1A5]/10"
+                        ? "border-[#6366F1]/60 focus:border-[#6366F1]/60 focus:ring-[#6366F1]/10"
+                        : "border-white/10 focus:border-[#6366F1]/60 focus:ring-[#6366F1]/10"
                     }`}
                     placeholder=" "
                     aria-label="2FA code (optional)"
@@ -718,7 +718,7 @@ export default function MFASetup() {
                     aria-describedby={disableCodeError ? "disable-code-error" : undefined}
                     disabled={loading}
                   />
-                  <label className="pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#8FA39D] transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-placeholder-shown:tracking-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#1FD1A5] peer-[&:not(:placeholder-shown)]:top-2 peer-[&:not(:placeholder-shown)]:text-[11px] peer-[&:not(:placeholder-shown)]:font-medium peer-[&:not(:placeholder-shown)]:text-[#1FD1A5]">
+                  <label className="pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#A78BFA] transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-placeholder-shown:tracking-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#6366F1] peer-[&:not(:placeholder-shown)]:top-2 peer-[&:not(:placeholder-shown)]:text-[11px] peer-[&:not(:placeholder-shown)]:font-medium peer-[&:not(:placeholder-shown)]:text-[#6366F1]">
                     2FA Code (optional)
                   </label>
                   {disableCodeError && (
@@ -764,7 +764,7 @@ export default function MFASetup() {
                   <h2 id="backup-codes-title" className="text-xl font-semibold text-white">Backup Codes</h2>
                   <button
                     onClick={() => setShowBackupCodes(false)}
-                    className="text-[#8FA39D] hover:text-white transition-colors p-1 rounded-lg hover:bg-white/5"
+                    className="text-[#A78BFA] hover:text-white transition-colors p-1 rounded-lg hover:bg-white/5"
                     aria-label="Close backup codes"
                   >
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -772,7 +772,7 @@ export default function MFASetup() {
                     </svg>
                   </button>
                 </div>
-                <p className="text-[#8FA39D] mb-4 text-sm">Each code can be used once. Store these securely.</p>
+                <p className="text-[#A78BFA] mb-4 text-sm">Each code can be used once. Store these securely.</p>
                 <div className="grid grid-cols-2 gap-2 mb-4 max-h-60 overflow-y-auto" role="list" aria-label="Backup codes">
                   {setupData.backupCodes.map((backupCode, index) => (
                     <div
@@ -784,7 +784,7 @@ export default function MFASetup() {
                       <code className="font-mono text-sm text-white select-all">{backupCode}</code>
                       <button
                         onClick={() => copyToClipboard(backupCode, `Code ${index + 1} copied!`)}
-                        className="text-sm text-[#1FD1A5] hover:text-[#4FE8C2] opacity-0 group-hover:opacity-100 transition-opacity font-medium"
+                        className="text-sm text-[#6366F1] hover:text-[#8B5CF6] opacity-0 group-hover:opacity-100 transition-opacity font-medium"
                         aria-label={`Copy backup code ${index + 1}`}
                       >
                         Copy

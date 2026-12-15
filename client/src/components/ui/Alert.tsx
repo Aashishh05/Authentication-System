@@ -9,19 +9,19 @@ const alertBaseClasses = `
 
 const alertVariants = {
   info: `
-    bg-[#E8F5E9]
-    border border-[#1FD1A5]
-    text-[#050A09]
+    bg-[#EDE7F6]
+    border border-[#6366F1]
+    text-[#EDE7F6]
   `,
   success: `
-    bg-[#E8F5E9]
-    border border-[#1FD1A5]
-    text-[#050A09]
+    bg-[#FDEFFF]
+    border border-[#EC4899]
+    text-[#FCE7F5]
   `,
   warning: `
-    bg-[#FFF8E1]
+    bg-[#FEF3C7]
     border border-[#F59E0B]
-    text-[#78350F]
+    text-[#92400E]
   `,
   error: `
     bg-[#FEE2E2]

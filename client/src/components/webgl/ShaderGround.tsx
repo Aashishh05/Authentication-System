@@ -126,7 +126,7 @@ function ShaderGroundMesh({
   intensity = 1.0,
   speed = 1.0,
   colorA = '#050A09',
-  colorB = '#0A1F16',
+  colorB = '#1A0D2E',
   reduced = false
 }: ShaderGroundProps & { reduced: boolean }) {
   const uniforms = useMemo(() => ({
@@ -187,7 +187,7 @@ export function ShaderGround({
   intensity = 1.0,
   speed = 1.0,
   colorA = '#050A09',
-  colorB = '#0A1F16',
+  colorB = '#1A0D2E',
   className = '',
   reduced = false
 }: ShaderGroundProps) {

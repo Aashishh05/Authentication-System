@@ -30,7 +30,7 @@ const Unauthorized = () => {
     <div
       ref={rootRef}
       onMouseMove={handleMouseMove}
-      className="relative min-h-screen overflow-hidden bg-[#050A09] text-white"
+      className="relative min-h-screen overflow-hidden bg-[#0D061A] text-white"
       style={{ "--x": "50%", "--y": "30%" } as React.CSSProperties}
     >
       <style>{`
@@ -99,10 +99,10 @@ const Unauthorized = () => {
               <br />
               <span>restricted.</span>
             </h2>
-            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[#8FA39D]">
+            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[#A78BFA]">
               You don't have permission to view this page. Your current role doesn't grant access to this area.
             </p>
-            <div className="mt-8 flex items-center gap-3 text-xs text-[#8FA39D]">
+            <div className="mt-8 flex items-center gap-3 text-xs text-[#A78BFA]">
               <span className="relative flex h-2 w-2">
                 <span className="lg-anim absolute inset-0 rounded-full bg-[#EF4444]" style={{ animation: "lg-pulse 2.4s ease-in-out infinite" }} />
                 <span className="relative h-2 w-2 rounded-full bg-[#EF4444]" />
@@ -124,7 +124,7 @@ const Unauthorized = () => {
 
             <div className="lg-rise text-center" style={{ animationDelay: "100ms" }}>
               <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.03em]">Access denied</h1>
-              <p className="mt-2 text-[15px] text-[#8FA39D]">
+              <p className="mt-2 text-[15px] text-[#A78BFA]">
                 You don't have permission to access this page. Please contact an administrator if you believe this is an error.
               </p>
             </div>
@@ -147,7 +147,7 @@ const Unauthorized = () => {
               <button
                 type="button"
                 onClick={handleGoHome}
-                className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985]"
+                className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#A78BFA] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985]"
               >
                 <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]" />
                 <span>Go to your dashboard</span>
@@ -157,7 +157,7 @@ const Unauthorized = () => {
               </button>
             </div>
 
-            <p className="lg-rise mt-8 text-center text-sm text-[#8FA39D]" style={{ animationDelay: "360ms" }}>
+            <p className="lg-rise mt-8 text-center text-sm text-[#A78BFA]" style={{ animationDelay: "360ms" }}>
               <button onClick={() => navigate("/login")} className="font-medium text-[#1FD1A5] transition-colors hover:text-[#4FE8C2]">
                 Sign in with a different account
               </button>

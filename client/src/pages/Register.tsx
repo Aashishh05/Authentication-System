@@ -10,24 +10,20 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const inputBase =
   "peer w-full rounded-xl border bg-white/[0.03] px-4 pt-6 pb-2 text-[15px] text-white placeholder-transparent outline-none transition-all duration-200 focus:bg-white/[0.05] focus:ring-4 disabled:opacity-60";
-const inputOk = "border-white/10 focus:border-[#1FD1A5]/60 focus:ring-[#1FD1A5]/10";
+const inputOk = "border-[#A78BFA]/60 focus:border-[#A78BFA]/10";
 const inputBad = "border-[#EF4444]/60 focus:border-[#EF4444] focus:ring-[#EF4444]/10";
 const labelBase =
-  "pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#8FA39D] transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#1FD1A5]";
+  "pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#A78BFA]/70 transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#A78BFA]";
 
-function Shimmer() {
-  return (
-    <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]" />
-  );
-}
+const Shimmer = () => (
+  <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]" />
+);
 
-function Arrow() {
-  return (
-    <svg className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
+const Arrow = () => (
+  <svg className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
 
 export default function Register() {
   const reduced = useReducedMotion();
@@ -99,11 +95,11 @@ export default function Register() {
     <div
       ref={rootRef}
       onMouseMove={handleMouseMove}
-      className="relative min-h-screen overflow-hidden bg-[#050A09] text-white font-sans antialiased"
+      className="relative min-h-screen overflow-hidden bg-[#0D061A] text-white font-sans antialiased"
       style={{ "--x": "50%", "--y": "50%" } as React.CSSProperties}
     >
       {/* WebGL Background - Shader Ground */}
-      <ShaderGround intensity={1.0} speed={1.0} colorA="#050A09" colorB="#0A1F16" reduced={reduced} />
+      <ShaderGround intensity={1.0} speed={1.0} colorA="#0D061A" colorB="#1A0D2E" reduced={reduced} />
 
       {/* WebGL Particle Field Overlay */}
       <ParticleField count={1500} speed={0.8} size={1.2} reduced={reduced} />
@@ -113,19 +109,20 @@ export default function Register() {
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            background: "radial-gradient(600px circle at var(--x) var(--y), rgba(31,209,165,.08), transparent 45%)",
+            background: "radial-gradient(600px circle at var(--x) var(--y), rgba(99,102,255,.08), transparent 45%)",
           }}
         />
       )}
 
       {/* Film grain overlay */}
       <div className="pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-overlay" style={{
-        backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`,
+        backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitchTiles'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`,
       }} />
 
       <style>{`
         @keyframes lg-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes lg-spin { to { transform: rotate(360deg); } }
+        @keyframes lg-shimmer { 0% { transform: translateX(-200%); } 100% { transform: translateX(200%); } }
         .lg-rise { opacity: 0; animation: lg-rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
         @media (prefers-reduced-motion: reduce) {
           .lg-rise { animation: none; opacity: 1; }
@@ -133,17 +130,36 @@ export default function Register() {
       `}</style>
 
       <main className="relative z-10 min-h-screen flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md">
-          <GlassCard variant="elevated" blur="lg" className="lg-rise">
-            <GlassCardHeader className="px-6 py-5 border-b border-white/5">
-              <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.03em] text-white">
-                Create your account
-              </h1>
-              <p className="mt-1.5 text-[15px] text-[#8FA39D]">Enter your details to get started.</p>
-            </GlassCardHeader>
+        <div className="w-full max-w-7xl flex flex-col lg:flex-row gap-8 lg:gap-12">
 
-            <GlassCardContent className="px-6 py-5">
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {/* LEFT PANEL: Hero Card - "Your brand. Your style." */}
+          <div className="lg:w-1/3 order-1">
+            <GlassCard variant="elevated" blur="lg" className="lg-rise">
+              <GlassCardHeader className="px-6 py-5 border-b border-white/5">
+                <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.02em] text-white">
+                  Your brand. Your style.
+                </h1>
+                <p className="mt-2 text-[15px] text-[#A78BFA]/70">Enter your details to get started.</p>
+              </GlassCardHeader>
+              <GlassCardContent className="px-6 py-5">
+                <p className="text-[15px] text-[#A78BFA]/70 mb-6 leading-relaxed">
+                  Seamless authentication designed for modern brands. Secure, elegant, and frictionless.
+                </p>
+              </GlassCardContent>
+            </GlassCard>
+          </div>
+
+          {/* CENTER PANEL: Registration Form */}
+          <div className="lg:w-1/3 order-2 lg:order-2">
+            <GlassCard variant="elevated" blur="lg" className="lg-rise">
+              <GlassCardHeader className="px-6 py-5 border-b border-white/5">
+                <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.03em] text-white">
+                  Create account
+                </h1>
+                <p className="mt-1.5 text-[15px] text-[#A78BFA]">Enter your details to get started.</p>
+              </GlassCardHeader>
+
+              <GlassCardContent className="px-6 py-5">
                 {error && (
                   <div
                     role="alert"
@@ -160,7 +176,7 @@ export default function Register() {
                 {message && (
                   <div
                     role="status"
-                    className="lg-rise flex items-start gap-3 rounded-xl border border-[#1FD1A5]/30 bg-[#1FD1A5]/10 px-4 py-3 text-sm text-[#7CF2D4]"
+                    className="lg-rise flex items-start gap-3 rounded-xl border border-[#A78BFA]/30 bg-[#A78BFA]/10 px-4 py-3 text-sm text-[#A78BFA]"
                   >
                     <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                       <path d="M20 6L9 17l-5-5" />
@@ -169,7 +185,8 @@ export default function Register() {
                   </div>
                 )}
 
-                <div className="lg-rise" style={{ animationDelay: "100ms" }}>
+                <form onSubmit={handleSubmit}>
+                  <div className="lg-rise" style={{ animationDelay: "100ms" }}>
                   <div className="relative">
                     <input
                       type="text"
@@ -185,7 +202,7 @@ export default function Register() {
                       aria-describedby={nameError ? "name-error" : undefined}
                       className={`${inputBase} ${nameError ? inputBad : inputOk}`}
                     />
-                    <label htmlFor="name" className={labelBase}>
+                    <label htmlFor="name" className="pointer-events-none absolute left-4 top-2 text-[11px] font-medium tracking-wide text-[#A78BFA]/70 transition-all duration-200 peer-placeholder-shown:top-[17px] peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#A78BFA]">
                       Full name
                     </label>
                   </div>
@@ -245,18 +262,18 @@ export default function Register() {
                     </label>
                     <button
                       type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
+                      onClick={() => setShowPassword(!showPassword)}
                       disabled={loading}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 flex items-center justify-center text-[#A78BFA]/70 hover:text-[#A78BFA] transition-colors disabled:opacity-60"
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8FA39D] transition-colors hover:text-[#1FD1A5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50"
                     >
                       {showPassword ? (
-                        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22" />
-                          <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a10.44 10.44 0 0 1 1.94-6.94" />
+                          <path d="M3.27 3.27l17.46 17.46" />
                         </svg>
                       ) : (
-                        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                           <circle cx="12" cy="12" r="3" />
                         </svg>
@@ -274,7 +291,7 @@ export default function Register() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1FD1A5] text-[15px] font-semibold text-[#050A09] shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(31,209,165,.7)] transition-all duration-300 hover:bg-[#4FE8C2] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(31,209,165,.9)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
+                    className="group relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#A78BFA] to-[#8B5CF6] text-[15px] font-semibold text-white shadow-[0_0_0_1px_rgba(255,255,255,.15)_inset,0_10px_40px_-10px_rgba(139,92,246,.5)] transition-all duration-300 hover:from-[#8B5CF6] hover:to-[#A78BFA] hover:shadow-[0_0_0_1px_rgba(255,255,255,.25)_inset,0_14px_50px_-10px_rgba(139,92,246,.7)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
                   >
                     <Shimmer />
                     {loading ? (
@@ -293,11 +310,39 @@ export default function Register() {
                     )}
                   </button>
                 </div>
-              </form>
-            </GlassCardContent>
 
-            <GlassCardFooter className="px-6 py-4">
-              <div className="lg-rise flex items-center justify-center gap-4 text-xs text-[#8FA39D]" style={{ animationDelay: "420ms" }}>
+                <div className="lg-rise pt-1" style={{ animationDelay: "420ms" }}>
+                  <button
+                    type="button"
+                    onClick={handleGoogle}
+                    disabled={loading}
+                    className="lg-rise flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] text-[15px] font-medium text-white transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] active:scale-[0.985] disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
+                    style={{ animationDelay: "500ms" }}
+                  >
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="#A78BFA" d="M23.5 12.27c0-.82-.07-1.6-.21-2.36H12v4.47h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.73z" />
+                      <path fill="#8B5CF6" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z" />
+                      <path fill="#EC4899" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.1z" />
+                      <path fill="#FBBF24" d="M12 4.75c1.76 0 3.35.61 4.6 1.8l3.43-3.43C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.86 8.87 4.75 12 4.75z" />
+                    </svg>
+                    Continue with Google
+                  </button>
+                </div>
+
+                <div className="lg-rise mt-6 text-center text-sm text-[#A78BFA]" style={{ animationDelay: "580ms" }}>
+                  Already have an account?{" "}
+                  <Link
+                    to="/login"
+                    className="font-medium text-[#A78BFA] transition-colors hover:text-[#8B5CF6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A] rounded"
+                  >
+                    Sign in
+                  </Link>
+                </div>
+              </form>
+              </GlassCardContent>
+
+              <GlassCardFooter className="px-6 py-4">
+                <div className="lg-rise flex items-center justify-center gap-4 text-xs text-[#A78BFA]" style={{ animationDelay: "340ms" }}>
                 <div className="h-px flex-1 max-w-[80px] bg-gradient-to-r from-transparent to-white/10" />
                 <span className="uppercase tracking-[0.18em] shrink-0">or</span>
                 <div className="h-px flex-1 max-w-[80px] bg-gradient-to-l from-transparent to-white/10" />
@@ -307,29 +352,113 @@ export default function Register() {
                 type="button"
                 onClick={handleGoogle}
                 disabled={loading}
-                className="lg-rise mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] text-[15px] font-medium text-white transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] active:scale-[0.985] disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09]"
-                style={{ animationDelay: "500ms" }}
+                className="lg-rise mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] text-[15px] font-medium text-white transition-all duration-200 hover:border-white/20 hover:bg-white/[0.07] active:scale-[0.985] disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A]"
+                style={{ animationDelay: "420ms" }}
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#4285F4" d="M23.5 12.27c0-.82-.07-1.6-.21-2.36H12v4.47h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.73z" />
-                  <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z" />
-                  <path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.1z" />
-                  <path fill="#EA4335" d="M12 4.75c1.76 0 3.35.61 4.6 1.8l3.43-3.43C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.86 8.87 4.75 12 4.75z" />
+                  <path fill="#A78BFA" d="M23.5 12.27c0-.82-.07-1.6-.21-2.36H12v4.47h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.73z" />
+                  <path fill="#8B5CF6" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z" />
+                  <path fill="#EC4899" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.1z" />
+                  <path fill="#FBBF24" d="M12 4.75c1.76 0 3.35.61 4.6 1.8l3.43-3.43C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1C6.22 6.86 8.87 4.75 12 4.75z" />
                 </svg>
                 Continue with Google
               </button>
 
-              <p className="lg-rise mt-6 text-center text-sm text-[#8FA39D]" style={{ animationDelay: "580ms" }}>
+              <div className="lg-rise mt-6 text-center text-sm text-[#A78BFA]" style={{ animationDelay: "500ms" }}>
                 Already have an account?{" "}
                 <Link
                   to="/login"
-                  className="font-medium text-[#1FD1A5] transition-colors hover:text-[#4FE8C2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FD1A5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050A09] rounded"
+                  className="font-medium text-[#A78BFA] transition-colors hover:text-[#8B5CF6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D061A] rounded"
                 >
                   Sign in
                 </Link>
-              </p>
+              </div>
             </GlassCardFooter>
           </GlassCard>
+        </div>
+
+          {/* RIGHT PANEL: Security & Quick Access Cards */}
+          <div className="lg:w-1/3 order-3 lg:order-4">
+            <GlassCard variant="elevated" blur="lg" className="lg-rise mt-4">
+              <GlassCardHeader className="px-6 py-5 border-b border-white/5">
+                <h2 className="text-[20px] font-medium leading-tight text-white">Security & Privacy</h2>
+              </GlassCardHeader>
+              <GlassCardContent className="px-6 py-5">
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="flex-shrink-0 h-6 w-6 rounded-full bg-gradient-to-br from-[#A78BFA] to-[#EC4899] flex items-center justify-center">
+                      <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                        <path d="M2 7l10 5 10-5" />
+                        <path d="M2 12l10 5 10-5" />
+                        <path d="M2 17l10 5 10-5" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-medium text-white">End-to-end encrypted</p>
+                      <p className="text-[12px] text-[#A78BFA]/70">Your data is protected with enterprise-grade encryption.</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="flex-shrink-0 h-6 w-6 rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#A78BFA] flex items-center justify-center">
+                      <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4M12 16h.01" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-medium text-white">Secure JWT tokens</p>
+                      <p className="text-[12px] text-[#A78BFA]/70">15-minute access tokens, 7-day refresh rotation.</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="flex-shrink-0 h-6 w-6 rounded-full bg-gradient-to-br from-[#EC4899] to-[#F472B6] flex items-center justify-center">
+                      <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="22 12 18 12 15 15 9 9 6 12 2 12" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-medium text-white">MFA & TOTP</p>
+                      <p className="text-[12px] text-[#A78BFA]/70">Two-factor authentication with speakeasy integration.</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="flex-shrink-0 h-6 w-6 rounded-full bg-gradient-to-br from-[#A78BFA] to-[#8B5CF6] flex items-center justify-center">
+                      <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11h" />
+                        <path d="M11 11h" />
+                        <path d="M15 11h" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-medium text-white">Session management</p>
+                      <p className="text-[12px] text-[#A78BFA]/70">Revoke sessions by device ID, full control.</p>
+                    </div>
+                  </div>
+                </div>
+              </GlassCardContent>
+            </GlassCard>
+
+            <GlassCard variant="elevated" blur="lg" className="lg-rise mt-4">
+              <GlassCardHeader className="px-6 py-5 border-b border-white/5">
+                <h2 className="text-[20px] font-medium leading-tight text-white">Quick Access</h2>
+              </GlassCardHeader>
+              <GlassCardContent className="px-6 py-5">
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-[14px] text-[#A78BFA]/70 cursor-pointer hover:text-[#A78BFA] transition-colors">Forgot password</p>
+                  </div>
+                  <div>
+                    <p className="text-[14px] text-[#A78BFA]/70 cursor-pointer hover:text-[#A78BFA] transition-colors">Contact support</p>
+                  </div>
+                  <div>
+                    <p className="text-[14px] text-[#A78BFA]/70 cursor-pointer hover:text-[#A78BFA] transition-colors">API documentation</p>
+                  </div>
+                </div>
+              </GlassCardContent>
+            </GlassCard>
+          </div>
         </div>
       </main>
     </div>
