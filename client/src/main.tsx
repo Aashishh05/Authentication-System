@@ -1,8 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { store } from '@/store';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { lazy, useEffect, useState } from 'react';
 
 // Global styles
 import '@/index.css';
@@ -23,6 +23,17 @@ import { ProtectedRoute } from '@/components/routing/ProtectedRoute';
 import { useAuth } from '@/hooks/useAuth';
 import { SessionExpiredDialog } from '@/components/auth/SessionExpiredDialog';
 import { ToastProvider } from '@/components/auth/ToastProvider';
+import { MarketingLayout } from '@/components/site/MarketingLayout';
+
+const Home = lazy(() => import('@/pages/site/Home'));
+const Platform = lazy(() => import('@/pages/site/Platform'));
+const Agents = lazy(() => import('@/pages/site/Agents'));
+const Integrations = lazy(() => import('@/pages/site/Integrations'));
+const Solutions = lazy(() => import('@/pages/site/Solutions'));
+const Pricing = lazy(() => import('@/pages/site/Pricing'));
+const About = lazy(() => import('@/pages/site/About'));
+const Contact = lazy(() => import('@/pages/site/Contact'));
+const NotFound = lazy(() => import('@/pages/site/NotFound'));
 
 export const AppContent = () => {
   const [sessionExpiredOpen, setSessionExpiredOpen] = useState(false);
@@ -41,7 +52,17 @@ export const AppContent = () => {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route element={<MarketingLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/platform" element={<Platform />} />
+          <Route path="/agents" element={<Agents />} />
+          <Route path="/integrations" element={<Integrations />} />
+          <Route path="/solutions" element={<Solutions />} />
+          <Route path="/pricing" element={<Pricing />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+        </Route>
+
         <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
         <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
         <Route path="/forgot-password" element={<GuestRoute><ForgotPassword /></GuestRoute>} />
@@ -54,7 +75,7 @@ export const AppContent = () => {
 
         <Route path="/forbidden" element={<Forbidden />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <SessionExpiredDialog open={sessionExpiredOpen} onClose={() => setSessionExpiredOpen(false)} />
     </Router>

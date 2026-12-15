@@ -1,211 +1,258 @@
-# Authentication System: JWT, OAuth & Roles
+# AgentForge Authentication System (MERN)
 
-## Overview
-This document describes how to build a complete authentication system from scratch using React + TypeScript (Vite), Node.js, Express, and MongoDB.
+Full-stack authentication system with an AgentForge-branded dark UI. The backend provides JWT auth (access + refresh rotation), Google OAuth, email verification/reset flows, MFA, session management, and role-based access control. The frontend is a React + TypeScript (Vite) app that consumes the existing API.
 
+> Note: This README reflects the current codebase. The UI was built to match the AgentForge auth spec; backend behavior is the source of truth for API responses.
 
-## Features Covered
-- Email and password registration and login
-- JWT access token (short-lived) plus refresh token (long-lived, httpOnly cookie)
-- Refresh token rotation and silent session restore on page reload
-- Logout (single device) and logout everywhere
-- Google OAuth 2.0 login (redirect flow)
-- Role-based access control (user, moderator, admin) on both frontend and backend
-- Protected routes and role-guarded routes
-- Email verification
-- Forgot password and reset password
-- Change password
-- Axios interceptors for automatic token attach and refresh
-- Security checklist and testing checklist
+## Features
 
-## Architecture
+### Authentication
+- Email/password registration and login
+- JWT access token (short-lived, stored in memory/session storage for Authorization header) + refresh token (httpOnly cookie)
+- Refresh token rotation with reuse detection (hashed refresh tokens stored in DB)
+- Silent session restore on app load (`GET /api/auth/me`)
+- Logout (current session) and logout from all devices
+- Google OAuth 2.0 (Passport redirect flow)
+- Email verification (`/verify-email/:token`)
+- Forgot password + reset password
+- Change password (authenticated)
 
-### Token Strategy
-| Token | Lifetime | Stored Where | Purpose |
-|-------|----------|-------------|---------|
-| Access token (JWT) | 15 minutes | JavaScript memory only (never localStorage) | Sent as `Authorization: Bearer <token>` on every API call |
-| Refresh token (JWT) | 7 days | httpOnly, Secure, SameSite cookie | Used only to get a new access token |
+### Security / Platform
+- Role-based access control: `user`, `moderator`, `admin` (server-enforced)
+- Rate limiting on auth/login/forgot-password endpoints
+- Helmet security headers + CORS with credentials
+- Zod request validation middleware
+- MFA (TOTP) endpoints (setup/verify/disable/regenerate backup codes/challenge)
+- Session endpoints (list/revoke/revoke-all-others)
 
-**Why this split:** An access token in memory cannot be stolen by a script that reads localStorage, and the refresh token in an httpOnly cookie cannot be read by JavaScript at all. The cost is that a page reload loses the access token, so the app calls `/auth/refresh` on startup to get a new one.
+### Frontend UI (AgentForge)
+- Dark, technical AgentForge auth design (grid + glow, corner-ticked cards, Inter/Inter Tight/JetBrains Mono)
+- Login / Register segmented mode switch (email carry-over)
+- Password show/hide, caps-lock warning, strength meter + live checklist (register/reset)
+- Accessible form validation (blur + submit + live revalidate after touch), inline field errors, form-level alerts
+- Generic auth errors (no email enumeration in UI copy for login/forgot-password)
+- Route protection: `ProtectedRoute`, `GuestRoute`, `RoleRoute` + friendly 403 page
+- Session-expired dialog trigger on protected 401 responses
+- Responsive layout (desktop split panel, mobile stacked) and `prefers-reduced-motion` support
 
-### Request Flow
-1. The user logs in. The server returns `{ accessToken, user }` and sets the refresh cookie.
-2. The frontend keeps the access token in a module variable and the user in React context.
-3. Every request carries the access token.
-4. If the server answers 401, the Axios interceptor calls `/auth/refresh` once, stores the new access token, and retries the original request.
-5. If refresh fails, the user is logged out and sent to `/login`.
+## Tech Stack
 
-### OAuth Flow (Google, redirect)
-1. The user clicks "Continue with Google". The browser goes to `GET /auth/google`.
-2. Google authenticates the user and redirects to `GET /auth/google/callback`.
-3. The server finds or creates the user, sets the refresh cookie, and redirects to `CLIENT_URL/oauth/callback`.
-4. That frontend page calls `/auth/refresh` to receive the access token and user. No token ever appears in a URL.
+**Client (`client/`)**
+- React 19 + TypeScript + Vite
+- React Router v7
+- Redux Toolkit + React Redux
+- Axios (API client, `withCredentials: true`)
+- Tailwind CSS (present) + custom auth CSS (`src/styles/auth.css`)
+
+**Server (`server/`)**
+- Node.js + Express 5 + TypeScript
+- MongoDB + Mongoose
+- JWT (`jsonwebtoken`) + bcryptjs
+- Passport Google OAuth 2.0
+- Zod validation, Helmet, express-rate-limit
+- Nodemailer (email), Speakeasy + QRCode (MFA)
 
 ## Project Structure
-```
-auth-system/
-├── client/                      # React + TS (Vite)
-│   └── src/
-│       ├── api/
-│       │   ├── axios.ts         # axios instance + interceptors
-│       │   └── auth.api.ts      # auth endpoint functions
-│       ├── context/
-│       │   └── AuthContext.tsx
-│       ├── components/
-│       │   ├── ProtectedRoute.tsx
-│       │   └── RoleRoute.tsx
-│       ├── pages/
-│       │   ├── Login.tsx
-│       │   ├── Register.tsx
-│       │   ├── OAuthCallback.tsx
-│       │   ├── ForgotPassword.tsx
-│       │   ├── ResetPassword.tsx
-│       │   ├── VerifyEmail.tsx
-│       │   ├── Dashboard.tsx
-│       │   ├── AdminPanel.tsx
-│       │   └── Unauthorized.tsx
-│       ├── types/auth.ts
-│       ├── App.tsx
-│       └── main.tsx
-└── server/                      # Express + TS
-    └── src/
-        ├── models/User.ts
-        ├── middleware/auth.ts
-        ├── routes/auth.routes.ts
-        ├── controllers/auth.controller.ts
-        ├── utils/tokens.ts
-        └── index.ts
+
+```text
+Authentication-System/
+├── client/                      # React + TS (Vite) frontend
+│   ├── src/
+│   │   ├── api/                 # axios instance + auth API helpers
+│   │   ├── components/
+│   │   │   ├── auth/            # AuthShell, BrandPanel, fields, dialogs, toast
+│   │   │   └── routing/         # ProtectedRoute, GuestRoute, RoleRoute
+│   │   ├── hooks/               # useAuth
+│   │   ├── pages/
+│   │   │   ├── auth/            # Login, Register, ForgotPassword, ResetPassword, VerifyEmail
+│   │   │   ├── Dashboard.tsx
+│   │   │   ├── AdminPanel.tsx
+│   │   │   ├── Forbidden.tsx
+│   │   │   └── Unauthorized.tsx
+│   │   ├── store/               # Redux store + auth slice
+│   │   ├── styles/              # auth.css (AgentForge design tokens/styles)
+│   │   ├── types/
+│   │   ├── utils/               # validators
+│   │   └── main.tsx             # app routes + session bootstrap
+│   └── .env                     # VITE_API_URL (local)
+├── server/                      # Express + TS backend
+│   ├── src/
+│   │   ├── config/              # env/config
+│   │   ├── controllers/         # auth/mfa/session controllers
+│   │   ├── middleware/          # auth, validation, rate limits
+│   │   ├── models/              # User model
+│   │   ├── routes/              # auth.routes, mfa.routes, session.routes
+│   │   ├── services/            # auth/token/email/mfa/session services
+│   │   ├── validators/          # zod schemas
+│   │   └── index.ts             # server entry
+│   └── .env.example
+└── README.md
 ```
 
 ## Setup
 
-### Client
+### Prerequisites
+- Node.js (LTS recommended)
+- MongoDB (local) or MongoDB Atlas
+
+### 1) Install dependencies
+
 ```bash
-npm create vite@latest client -- --template react-ts
 cd client
-npm install axios react-router-dom
+npm install
+
+cd ../server
+npm install
 ```
 
-**client/.env**
-```
+### 2) Configure environment variables
+
+**Client** (`client/.env`):
+```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-### Server
-```bash
-mkdir server && cd server
-npm init -y
-npm install express mongoose bcryptjs jsonwebtoken cookie-parser cors dotenv passport passport-google-oauth20 nodemailer
-npm install -D typescript ts-node-dev @types/node @types/express @types/bcryptjs @types/jsonwebtoken @types/cookie-parser @types/cors @types/passport @types/passport-google-oauth20
-npx tsc --init
-```
-
-**server/.env**
-```
+**Server** (`server/.env`): copy from `server/.env.example` and fill values.
+```env
 PORT=5000
 MONGO_URI=mongodb://localhost:27017/auth-system
 CLIENT_URL=http://localhost:5173
-ACCESS_TOKEN_SECRET=change-me-long-random-string
-REFRESH_TOKEN_SECRET=change-me-another-long-random-string
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
+ACCESS_TOKEN_SECRET=generate-a-long-random-secret
+REFRESH_TOKEN_SECRET=generate-a-different-long-random-secret
+GOOGLE_CLIENT_ID=from-google-cloud-console
+GOOGLE_CLIENT_SECRET=from-google-cloud-console
 GOOGLE_CALLBACK_URL=http://localhost:5000/api/auth/google/callback
 SMTP_HOST=smtp.example.com
-SMTP_USER=you@example.com
-SMTP_PASS=your-smtp-password
+SMTP_PORT=587
+SMTP_USER=your-email
+SMTP_PASS=your-password
 ```
 
-In the Google Cloud Console, create an OAuth 2.0 Client ID (Web application) and add `GOOGLE_CALLBACK_URL` as an authorized redirect URI.
+Notes:
+- Use long random secrets for JWTs (e.g. `openssl rand -base64 32`).
+- In Google Cloud Console, create an OAuth 2.0 Web Client and add the callback URL above as an authorized redirect URI.
+- SMTP is required for verification/reset emails.
 
-## API Contract
+### 3) Run the app (development)
 
-**Base URL:** `/api`
+Start MongoDB (if local), then run:
 
+```bash
+# Terminal 1
+cd server
+npm run dev
+
+# Terminal 2
+cd client
+npm run dev
+```
+
+- Client: `http://localhost:5173`
+- Server: `http://localhost:5000`
+
+## Scripts
+
+### Client (`client/`)
+- `npm run dev` - start Vite dev server
+- `npm run build` - typecheck + production build
+- `npm run lint` - run oxlint
+- `npm run preview` - preview production build
+
+### Server (`server/`)
+- `npm run dev` - start server with ts-node-dev
+- `npm run build` - compile TypeScript
+- `npm run start` - run compiled server
+- `npm run lint` - run oxlint
+
+## API Overview (Current Backend)
+
+Base URL: `/api`
+
+### Auth (`/api/auth`)
 | Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/auth/register` | Public | Create account, send verification email |
-| POST | `/auth/login` | Public | Returns access token, sets refresh cookie |
-| POST | `/auth/refresh` | Refresh cookie | Rotates refresh token, returns new access token and user |
-| POST | `/auth/logout` | Refresh cookie | Revokes current refresh token, clears cookie |
-| POST | `/auth/logout-all` | Access token | Revokes all refresh tokens for the user |
-| GET | `/auth/me` | Access token | Returns current user |
-| GET | `/auth/verify-email/:token` | Public | Marks email as verified |
-| POST | `/auth/forgot-password` | Public | Sends reset email |
-| POST | `/auth/reset-password/:token` | Public | Sets new password |
-| POST | `/auth/change-password` | Access token | Changes password while logged in |
-| GET | `/auth/google` | Public | Starts Google OAuth |
-| GET | `/auth/google/callback` | Public | Google redirects here |
-| GET | `/admin/users` | Access token, admin | Example admin-only route |
+|---|---|---|---|
+| POST | `/register` | Public | Register user (sends verification email) |
+| POST | `/login` | Public | Login, sets refresh cookie; may return MFA challenge |
+| POST | `/refresh` | Refresh cookie | Rotate refresh token and return access token/user |
+| POST | `/logout` | Public (cookie-aware) | Logout current session / clear refresh cookie |
+| POST | `/logout-all` | Bearer access token | Revoke all refresh tokens for user |
+| GET | `/me` | Bearer access token | Current user profile |
+| GET | `/verify-email/:token` | Public | Verify email token |
+| POST | `/forgot-password` | Public | Send reset email (generic response) |
+| POST | `/reset-password/:token` | Public | Reset password (invalidates sessions) |
+| POST | `/change-password` | Bearer access token | Change password |
+| GET | `/google` | Public | Start Google OAuth |
+| GET | `/google/callback` | Public | OAuth callback, sets refresh cookie, redirects to client |
 
-**Standard error shape:** `{ "message": "Invalid email or password" }`
+### MFA (`/api/auth/mfa` / mounted as `/api/auth/mfa`)
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/status` | Bearer | MFA status |
+| POST | `/setup` | Bearer | Start MFA setup (secret/QR/backup codes) |
+| POST | `/verify` | Bearer | Verify/enable MFA |
+| POST | `/disable` | Bearer | Disable MFA |
+| POST | `/regenerate-backup` | Bearer | Regenerate backup codes |
+| POST | `/challenge` | Public | Complete MFA login challenge |
 
-## Backend Implementation
+### Sessions (`/api/auth/sessions`)
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/` | Bearer | List sessions |
+| DELETE | `/:sessionId` | Bearer | Revoke a session |
+| DELETE | `/` | Bearer | Revoke all other sessions |
 
-### 6.1 User Model (models/User.ts)
-See the provided user schema with role enum, verification status, Google ID, and refresh token hashing.
+### Example protected admin endpoint
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/api/admin/users` | Bearer + `admin` role | List users (example route) |
 
-### 6.2 Token Helpers (utils/tokens.ts)
-JWT signing, verification, hashing, and cookie management utilities.
+## Frontend Routes
 
-### 6.3 Auth and Role Middleware (middleware/auth.ts)
-`authenticate` - verifies Bearer token from Authorization header
-`authorize` - role-based access control
+| Path | Access | Purpose |
+|---|---|---|
+| `/login` | Guest only | Sign in |
+| `/register` | Guest only | Create account |
+| `/forgot-password` | Guest only | Request password reset |
+| `/reset-password/:token` | Guest only | Set new password |
+| `/verify-email/:token` | Public | Verify email token |
+| `/dashboard` | Authenticated (`user/moderator/admin`) | Protected app page |
+| `/admin` | Authenticated (`admin`) | Admin-only page |
+| `/forbidden` | Public | 403 page |
+| `/unauthorized` | Public | 401 page |
 
-### 6.4 Controller (controllers/auth.controller.ts)
-All authentication endpoints: register, login, refresh, logout, logout-all, me, verifyEmail, forgotPassword, resetPassword, changePassword.
+## Auth Flow (Current Implementation)
 
-### 6.5 Google OAuth (Passport) and routes (routes/auth.routes.ts)
-Passport GoogleStrategy setup and all auth routes.
+1. User logs in/registers via frontend form.
+2. Server validates request (Zod) and authenticates/creates user.
+3. Server sets refresh token in an httpOnly cookie (`/api/auth` path) and returns access token + user (or MFA challenge).
+4. Frontend stores access token (session storage) and hydrates user state via `/api/auth/me`.
+5. Axios attaches `Authorization: Bearer <token>` on requests.
+6. Protected UI routes check Redux auth state; admin routes also check role.
+7. On protected `401` responses, frontend triggers a session-expired dialog and returns user to login.
 
-### 6.6 Server Entry (index.ts)
-Express app setup with CORS, cookie parser, Passport initialization, and example admin route.
+## Security Notes / Known Gaps
 
-## Security Checklist
-- Passwords hashed with bcrypt (cost 12). Never log or return them.
-- Access token in memory only. Refresh token in an httpOnly, Secure, SameSite cookie.
-- Refresh token rotation with reuse detection. Only hashes of refresh tokens are stored.
-- Reset and verification tokens are random and hashed in the database, and reset tokens expire in 15 minutes.
-- Login and forgot-password responses do not reveal whether an email exists.
-- CORS limited to the client origin with `credentials: true`.
-- HTTPS in production (required for the Secure cookie).
-- Rate limiting on login, register, and forgot-password.
-- Use helmet for security headers.
-- Use separate long random secrets for the access and refresh tokens, kept only in environment variables.
-- Keep `sameSite: "lax"` or `"strict"` on the refresh cookie and scope its path to `/api/auth` so it is not sent with other requests.
-- Validate request bodies (for example with zod) before using them.
+- Access token is currently stored in `sessionStorage` (for the existing app flow). A stricter approach is in-memory only + silent refresh interceptor.
+- The client includes a "Resend verification" UI action, but the backend currently does **not** expose a `/api/auth/resend-verification` route. The UI handles this gracefully with a generic message.
+- Login does not currently block unverified users in backend logic (it returns tokens unless MFA is required), so the frontend's "verify email to continue" (403) branch depends on backend enforcement if you choose to add it.
+- Do not commit secrets (`.env`) or generated folders (`client/dist`, `server/dist`, `node_modules`).
 
-## Testing Checklist
-1. Register, then confirm the verification email arrives and the link works.
-2. Login with correct and wrong credentials.
-3. Reload the page while logged in. The session should restore without a login screen.
-4. Wait for the access token to expire (set it to 10 seconds while testing). The next request should refresh silently and succeed.
-5. Fire several requests at once with an expired token. Only one `/auth/refresh` call should happen.
-6. Manually reuse an old refresh token. All sessions should be revoked.
-7. Logout, then press back. Protected pages should redirect to login.
-8. Visit `/admin` as a normal user. You should land on `/unauthorized`. Call `/api/admin/users` directly with a user token and expect 403.
-9. Google login with a new email, and with an email that already has a password account.
-10. Forgot password, reset password, then confirm old sessions no longer refresh.
-11. Change password with a wrong current password.
+## Manual Test Checklist
 
-## Suggested Build Order and Commits
-1. `chore: scaffold client and server projects`
-2. `feat(server): add user model and token utilities`
-3. `feat(server): add register and login endpoints`
-4. `feat(server): add refresh rotation, logout and auth middleware`
-5. `feat(client): add axios instance with refresh interceptor`
-6. `feat(client): add AuthContext and session restore`
-7. `feat(client): add login and register pages`
-8. `feat(client): add protected and role routes`
-9. `feat(server): add role authorization and admin route`
-10. `feat: add google oauth login`
-11. `feat: add email verification and password reset`
-12. `feat: add change password and logout-all`
-13. `chore: add rate limiting, helmet and request validation`
+1. Register a new user and confirm validation + success redirect to login.
+2. Login with wrong password (generic error, password cleared/focused).
+3. Login with correct credentials and confirm redirect to dashboard/admin by role.
+4. Reload page while logged in (session restore via `/me`).
+5. Open protected route while logged out (redirect to login, then return to intended page).
+6. Login as normal user and open `/admin` (should show 403/Forbidden page).
+7. Forgot password flow shows same confirmation for known/unknown emails.
+8. Reset password with valid/invalid token.
+9. Verify email link success/failure states.
+10. Trigger expired session/401 on protected request and confirm session-expired dialog.
+11. Logout and confirm session is cleared.
 
-## Possible Extensions
-- GitHub OAuth (same pattern as Google, with passport-github2)
-- Two-factor authentication (TOTP)
-- Permission-based access on top of roles
-- Active sessions list with device names and per-device logout
-- Account lockout after repeated failed logins
-- React Hook Form with zod validation for the forms
+## Development Notes
+
+- Frontend source is TypeScript (`.tsx`), not JSX.
+- This repo currently contains the client app as an untracked/embedded folder in some setups; commit carefully and avoid generated/secret files.
+- If you want stricter production hardening next: add refresh-interceptor retry queue, in-memory access token only, CSRF strategy (if needed), email resend endpoint, and verified-email enforcement policy.
