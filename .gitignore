@@ -41,3 +41,5 @@ graphify-out/
 .claude/
 .mcp.json
 CLAUDE.md
+# Impeccable tool config (local)
+.impeccable/
